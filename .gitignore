@@ -1,0 +1,26 @@
+# Rust
+/target
+**/*.rs.bk
+*.pdb
+
+# Binarios y empaquetados (van en Releases, no en el repo)
+*.exe
+*.dll
+*.zip
+
+# Descargas de prueba
+/descargas
+
+# Tauri: se regenera solo al compilar
+/crates/nexora-desktop/gen/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs y secretos por si acaso
+*.log
+.env

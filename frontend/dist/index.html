@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexora Desktop</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface-2: #1c1c1c;
+            --border: #262626;
+            --accent: #8B5CF6;
+            --accent-hover: #7C3AED;
+            --text: #f5f5f5;
+            --muted: #a3a3a3;
+            --ok: #22c55e;
+            --err: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        .lang-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-box select {
+            width: auto;
+            min-width: 220px;
+            padding: 7px 11px;
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 780px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            width: 100%;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+            align-items: center;
+        }
+
+        .gif-trim-row {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .gif-trim-row.visible {
+            display: grid;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .check-row input {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .card-spacer {
+            flex: 1;
+            min-height: 14px;
+        }
+
+        button.primary-action {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: auto;
+            transition: background 0.15s ease;
+        }
+
+        button.primary-action:hover {
+            background: var(--accent-hover);
+        }
+
+        button.secondary {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s ease;
+        }
+
+        button.secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 22px 0 10px 0;
+            gap: 12px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+
+        button.clear-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 7px;
+            transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        button.clear-btn:hover {
+            color: var(--text);
+            border-color: var(--accent);
+            background: var(--surface-2);
+        }
+
+        #jobsList {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .job-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+
+        .job-title {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge-q {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(139, 92, 246, 0.18);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.45);
+        }
+
+        .job-meta {
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.2s ease;
+        }
+
+        .progress-fill.done {
+            background: var(--ok);
+        }
+
+        .progress-fill.error {
+            background: var(--err);
+        }
+
+        #log {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: var(--muted);
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #2f2f2f transparent;
+            white-space: pre-wrap;
+        }
+
+        #log::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        #log::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #log::-webkit-scrollbar-thumb {
+            background: #2f2f2f;
+            border-radius: 999px;
+        }
+
+        #log::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1><span class="dot"></span>Nexora Desktop</h1>
+        <div class="lang-box">
+            <select id="langSelect" aria-label="Language" onchange="applyLanguage(this.value)">
+                <option value="en">English (en)</option>
+                <option value="es-AR">Español (Argentina) (es-AR)</option>
+                <option value="es">Español (es)</option>
+                <option value="pt-BR">Português (Brasil) (pt-BR)</option>
+                <option value="ru">Русский (ru)</option>
+                <option value="zh-CN">中文 (简体) (zh-CN)</option>
+                <option value="fr">Français (fr)</option>
+                <option value="de">Deutsch (de)</option>
+                <option value="ja">日本語 (ja)</option>
+                <option value="ko">한국어 (ko)</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h3 id="convertCardTitle">Convert File (MP3 / GIF)</h3>
+            <label id="filePathLabel">File path</label>
+            <div class="row">
+                <input id="convInput" type="text" placeholder="C:\...\video.webm" />
+                <button class="secondary" type="button" id="browseBtn" onclick="browseFile()">📁 Browse</button>
+            </div>
+
+            <label id="formatLabel">Format</label>
+            <select id="convFmt" onchange="toggleGifTrim()">
+                <option value="mp3" id="optMp3">MP3 (.../mp3 folder)</option>
+                <option value="gif" id="optGif">GIF (.../gif folder)</option>
+            </select>
+
+            <div id="gifTrimRow" class="gif-trim-row">
+                <div>
+                    <label id="gifStartLabel">Start second (empty = 0)</label>
+                    <input id="gifStart" type="number" step="0.1" min="0" placeholder="e.g. 10" />
+                </div>
+                <div>
+                    <label id="gifDurationLabel">Duration in sec (empty = full)</label>
+                    <input id="gifDuration" type="number" step="0.1" min="0.1" placeholder="e.g. 6" />
+                </div>
+            </div>
+
+            <label id="convDirLabel">Save folder (empty = default folder)</label>
+            <div class="row">
+                <input id="convDir" type="text" readonly />
+                <button class="secondary" type="button" id="convDirBtn" onclick="pickConvertDir()">📁 Change</button>
+                <button class="secondary" type="button" id="convDirClearBtn" onclick="clearConvertDir()">✕</button>
+            </div>
+
+            <div class="card-spacer"></div>
+            <button type="button" class="primary-action" id="enqueueConvertBtn" onclick="startConvert()">Enqueue
+                Conversion</button>
+        </div>
+
+        <div class="card">
+            <h3 id="downloadCardTitle">Download from URL</h3>
+            <label id="urlLabel">URL (YouTube, X, Instagram...)</label>
+            <div class="row">
+                <input id="dlUrl" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+                <button class="secondary" type="button" id="qualitiesBtn" onclick="loadQualities()">Qualities ≥
+                    480p</button>
+            </div>
+
+            <label id="qualityLabel">Video quality (480p and above)</label>
+            <select id="dlQuality">
+                <option value="" data-label="Auto (best available)" id="optAutoQuality">Auto (best available)</option>
+            </select>
+
+            <label class="check-row">
+                <input type="checkbox" id="dlMp3" onchange="toggleQualityState()" />
+                <span id="dlMp3Label">Convert to MP3 on download</span>
+            </label>
+
+            <label id="saveDirLabel">Save folder</label>
+            <div class="row">
+                <input id="dlDir" type="text" readonly />
+                <button class="secondary" type="button" id="changeDirBtn" onclick="changeDownloadDir()">📁 Change</button>
+            </div>
+
+            <div class="card-spacer"></div>
+            <button type="button" class="primary-action" id="enqueueDownloadBtn" onclick="startDownload()">Enqueue
+                Download</button>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <div class="section-title" id="progressTitle">Task progress</div>
+        <button class="clear-btn" type="button" id="clearBtn" onclick="clearHistory()">Clear</button>
+    </div>
+    <div id="jobsList"></div>
+
+    <div class="section-header">
+        <div class="section-title" id="eventsTitle">Event log</div>
+    </div>
+    <div id="log"></div>
+
+    <script>
+        const DEFAULT_GIF_FPS = 60;
+        const DEFAULT_GIF_WIDTH = 480;
+
+        const invoke = window.__TAURI__?.core?.invoke;
+        const listen = window.__TAURI__?.event?.listen;
+        const logEl = document.getElementById("log");
+        const jobsListEl = document.getElementById("jobsList");
+        const jobElements = new Map();
+        const logEntries = [];
+
+        const STAGE_KEY_MAP = {
+            "Generando GIF optimizado": "stageGeneratingGif",
+            "Generating optimized GIF": "stageGeneratingGif",
+            "Extrayendo audio MP3": "stageExtractingMp3",
+            "Extracting MP3 audio": "stageExtractingMp3"
+        };
+
+        const I18N = {
+            en: {
+                convertCardTitle: "Convert File (MP3 / GIF)",
+                filePathLabel: "File path",
+                browseBtn: "📁 Browse",
+                formatLabel: "Format",
+                optMp3: "MP3 (.../mp3 folder)",
+                optGif: "GIF (.../gif folder)",
+                gifStartLabel: "Start second (empty = 0)",
+                gifDurationLabel: "Duration in sec (empty = full)",
+                enqueueConvertBtn: "Enqueue Conversion",
+                downloadCardTitle: "Download from URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Qualities ≥ 480p",
+                qualityLabel: "Video quality (480p and above)",
+                autoQuality: "Auto (best available)",
+                saveDirLabel: "Save folder",
+                changeDirBtn: "📁 Change",
+                convDirLabel: "Save folder (empty = default folder)",
+                convDirBtn: "📁 Change",
+                dlMp3Label: "Convert to MP3 on download",
+                enqueueDownloadBtn: "Enqueue Download",
+                progressTitle: "Task progress",
+                eventsTitle: "Event log",
+                clearBtn: "Clear",
+                clearConfirm: "Clear task progress and event log?",
+                logReady: "Ready.",
+                queued: "Queued",
+                preparingVideo: "Preparing video",
+                preparingMp3: "Preparing MP3",
+                downloading: "Downloading",
+                downloadingMp3: "Downloading MP3",
+                converting: "Converting",
+                completed: "Completed",
+                failed: "Error",
+                stageGeneratingGif: "Generating optimized GIF",
+                stageExtractingMp3: "Extracting MP3 audio",
+                logEnqueued: "Enqueued",
+                logEvent: "Event",
+                logError: "Error",
+                logQualitiesLoaded: "Qualities ≥ 480p loaded",
+                logNoQualities: "No formats ≥ 480p found; using automatic quality."
+            },
+            "es-AR": {
+                convertCardTitle: "Convertir archivo (MP3 / GIF)",
+                filePathLabel: "Ruta del archivo",
+                browseBtn: "📁 Buscar",
+                formatLabel: "Formato",
+                optMp3: "MP3 (carpeta .../mp3)",
+                optGif: "GIF (carpeta .../gif)",
+                gifStartLabel: "Desde qué segundo (vacío = 0)",
+                gifDurationLabel: "Duración en seg (vacío = todo)",
+                enqueueConvertBtn: "Agregar a la cola",
+                downloadCardTitle: "Descargar desde URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Calidades ≥ 480p",
+                qualityLabel: "Calidad de video (desde 480p en adelante)",
+                autoQuality: "Automática (mejor disponible)",
+                saveDirLabel: "Carpeta de destino",
+                changeDirBtn: "📁 Cambiar",
+                convDirLabel: "Carpeta de destino (vacío = carpeta predeterminada)",
+                convDirBtn: "📁 Cambiar",
+                dlMp3Label: "Convertir a MP3 al descargar",
+                enqueueDownloadBtn: "Agregar a la cola",
+                progressTitle: "Progreso de tareas",
+                eventsTitle: "Registro de eventos",
+                clearBtn: "Limpiar",
+                clearConfirm: "¿Querés limpiar el registro de tareas?",
+                logReady: "Listo.",
+                queued: "Agregado a la cola",
+                preparingVideo: "Preparando video",
+                preparingMp3: "Preparando MP3",
+                downloading: "Descargando",
+                downloadingMp3: "Descargando MP3",
+                converting: "Convirtiendo",
+                completed: "Completado",
+                failed: "Error",
+                stageGeneratingGif: "Generando GIF optimizado",
+                stageExtractingMp3: "Extrayendo audio MP3",
+                logEnqueued: "Agregado a la cola",
+                logEvent: "Evento",
+                logError: "Error",
+                logQualitiesLoaded: "Calidades ≥ 480p cargadas",
+                logNoQualities: "No se encontraron formatos ≥ 480p; se usará calidad automática."
+            },
+            es: {
+                convertCardTitle: "Convertir archivo (MP3 / GIF)",
+                filePathLabel: "Ruta del archivo",
+                browseBtn: "📁 Buscar",
+                formatLabel: "Formato",
+                optMp3: "MP3 (carpeta .../mp3)",
+                optGif: "GIF (carpeta .../gif)",
+                gifStartLabel: "Segundo de inicio (vacío = 0)",
+                gifDurationLabel: "Duración en seg (vacío = completo)",
+                enqueueConvertBtn: "Agregar a la cola",
+                downloadCardTitle: "Descargar desde URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Calidades ≥ 480p",
+                qualityLabel: "Calidad de video (desde 480p en adelante)",
+                autoQuality: "Automática (mejor disponible)",
+                saveDirLabel: "Carpeta de destino",
+                changeDirBtn: "📁 Cambiar",
+                convDirLabel: "Carpeta de destino (vacío = carpeta predeterminada)",
+                convDirBtn: "📁 Cambiar",
+                dlMp3Label: "Convertir a MP3 al descargar",
+                enqueueDownloadBtn: "Agregar a la cola",
+                progressTitle: "Progreso de tareas",
+                eventsTitle: "Registro de eventos",
+                clearBtn: "Limpiar",
+                clearConfirm: "¿Deseas limpiar el progreso de tareas y el registro de eventos?",
+                logReady: "Listo.",
+                queued: "Agregado a la cola",
+                preparingVideo: "Preparando video",
+                preparingMp3: "Preparando MP3",
+                downloading: "Descargando",
+                downloadingMp3: "Descargando MP3",
+                converting: "Convirtiendo",
+                completed: "Completado",
+                failed: "Error",
+                stageGeneratingGif: "Generando GIF optimizado",
+                stageExtractingMp3: "Extrayendo audio MP3",
+                logEnqueued: "Agregado a la cola",
+                logEvent: "Evento",
+                logError: "Error",
+                logQualitiesLoaded: "Calidades ≥ 480p cargadas",
+                logNoQualities: "No se encontraron formatos ≥ 480p; se usará calidad automática."
+            },
+            "pt-BR": {
+                convertCardTitle: "Converter arquivo (MP3 / GIF)",
+                filePathLabel: "Caminho do arquivo",
+                browseBtn: "📁 Procurar",
+                formatLabel: "Formato",
+                optMp3: "MP3 (pasta .../mp3)",
+                optGif: "GIF (pasta .../gif)",
+                gifStartLabel: "Segundo inicial (vazio = 0)",
+                gifDurationLabel: "Duração em seg (vazio = completo)",
+                enqueueConvertBtn: "Adicionar à fila",
+                downloadCardTitle: "Baixar da URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Qualidades ≥ 480p",
+                qualityLabel: "Qualidade do vídeo (480p ou superior)",
+                autoQuality: "Automática (melhor disponível)",
+                saveDirLabel: "Pasta de destino",
+                changeDirBtn: "📁 Alterar",
+                convDirLabel: "Pasta de destino (vazio = pasta padrão)",
+                convDirBtn: "📁 Alterar",
+                dlMp3Label: "Converter para MP3 ao baixar",
+                enqueueDownloadBtn: "Adicionar à fila",
+                progressTitle: "Progresso das tarefas",
+                eventsTitle: "Registro de eventos",
+                clearBtn: "Limpar",
+                clearConfirm: "Deseja limpar o progresso das tarefas e o registro de eventos?",
+                logReady: "Pronto.",
+                queued: "Adicionado à fila",
+                preparingVideo: "Preparando vídeo",
+                preparingMp3: "Preparando MP3",
+                downloading: "Baixando",
+                downloadingMp3: "Baixando MP3",
+                converting: "Convertendo",
+                completed: "Concluído",
+                failed: "Erro",
+                stageGeneratingGif: "Gerando GIF otimizado",
+                stageExtractingMp3: "Extraindo áudio MP3",
+                logEnqueued: "Adicionado à fila",
+                logEvent: "Evento",
+                logError: "Erro",
+                logQualitiesLoaded: "Qualidades ≥ 480p carregadas",
+                logNoQualities: "Nenhum formato ≥ 480p encontrado; usando qualidade automática."
+            },
+            ru: {
+                convertCardTitle: "Конвертировать файл (MP3 / GIF)",
+                filePathLabel: "Путь к файлу",
+                browseBtn: "📁 Обзор",
+                formatLabel: "Формат",
+                optMp3: "MP3 (папка .../mp3)",
+                optGif: "GIF (папка .../gif)",
+                gifStartLabel: "Начальная секунда (пусто = 0)",
+                gifDurationLabel: "Длительность в сек (пусто = весь)",
+                enqueueConvertBtn: "Добавить в очередь",
+                downloadCardTitle: "Скачать по URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Качество ≥ 480p",
+                qualityLabel: "Качество видео (от 480p и выше)",
+                autoQuality: "Авто (лучшее доступное)",
+                saveDirLabel: "Папка сохранения",
+                changeDirBtn: "📁 Изменить",
+                convDirLabel: "Папка сохранения (пусто = папка по умолчанию)",
+                convDirBtn: "📁 Изменить",
+                dlMp3Label: "Конвертировать в MP3 при скачивании",
+                enqueueDownloadBtn: "Добавить в очередь",
+                progressTitle: "Прогресс задач",
+                eventsTitle: "Журнал событий",
+                clearBtn: "Очистить",
+                clearConfirm: "Очистить прогресс задач и журнал событий?",
+                logReady: "Готово.",
+                queued: "В очереди",
+                preparingVideo: "Подготовка видео",
+                preparingMp3: "Подготовка MP3",
+                downloading: "Загрузка",
+                downloadingMp3: "Загрузка MP3",
+                converting: "Конвертация",
+                completed: "Завершено",
+                failed: "Ошибка",
+                stageGeneratingGif: "Создание оптимизированного GIF",
+                stageExtractingMp3: "Извлечение аудио MP3",
+                logEnqueued: "Добавлено в очередь",
+                logEvent: "Событие",
+                logError: "Ошибка",
+                logQualitiesLoaded: "Качества ≥ 480p загружены",
+                logNoQualities: "Форматы ≥ 480p не найдены; используется автовыбор."
+            },
+            "zh-CN": {
+                convertCardTitle: "转换文件 (MP3 / GIF)",
+                filePathLabel: "文件路径",
+                browseBtn: "📁 浏览",
+                formatLabel: "格式",
+                optMp3: "MP3 (.../mp3 文件夹)",
+                optGif: "GIF (.../gif 文件夹)",
+                gifStartLabel: "开始秒数（留空 = 0）",
+                gifDurationLabel: "时长（秒，留空 = 完整）",
+                enqueueConvertBtn: "加入队列",
+                downloadCardTitle: "从 URL 下载",
+                urlLabel: "URL（YouTube、X、Instagram...）",
+                qualitiesBtn: "画质 ≥ 480p",
+                qualityLabel: "视频画质（480p 及以上）",
+                autoQuality: "自动（最佳可用）",
+                saveDirLabel: "保存文件夹",
+                changeDirBtn: "📁 更改",
+                convDirLabel: "保存文件夹（留空 = 默认文件夹）",
+                convDirBtn: "📁 更改",
+                dlMp3Label: "下载时转换为 MP3",
+                enqueueDownloadBtn: "加入队列",
+                progressTitle: "任务进度",
+                eventsTitle: "事件日志",
+                clearBtn: "清除",
+                clearConfirm: "要清除任务进度和事件日志吗？",
+                logReady: "就绪。",
+                queued: "已加入队列",
+                preparingVideo: "正在准备视频",
+                preparingMp3: "正在准备 MP3",
+                downloading: "正在下载",
+                downloadingMp3: "正在下载 MP3",
+                converting: "正在转换",
+                completed: "已完成",
+                failed: "错误",
+                stageGeneratingGif: "正在生成优化的 GIF",
+                stageExtractingMp3: "正在提取 MP3 音频",
+                logEnqueued: "已加入队列",
+                logEvent: "事件",
+                logError: "错误",
+                logQualitiesLoaded: "已加载 ≥ 480p 画质",
+                logNoQualities: "未检测到 ≥ 480p 格式；将使用自动画质。"
+            },
+            fr: {
+                convertCardTitle: "Convertir un fichier (MP3 / GIF)",
+                filePathLabel: "Chemin du fichier",
+                browseBtn: "📁 Parcourir",
+                formatLabel: "Format",
+                optMp3: "MP3 (dossier .../mp3)",
+                optGif: "GIF (dossier .../gif)",
+                gifStartLabel: "Seconde de début (vide = 0)",
+                gifDurationLabel: "Durée en sec (vide = complet)",
+                enqueueConvertBtn: "Ajouter à la file",
+                downloadCardTitle: "Télécharger depuis une URL",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Qualités ≥ 480p",
+                qualityLabel: "Qualité vidéo (480p et plus)",
+                autoQuality: "Auto (meilleure disponible)",
+                saveDirLabel: "Dossier de destination",
+                changeDirBtn: "📁 Changer",
+                convDirLabel: "Dossier de destination (vide = dossier par défaut)",
+                convDirBtn: "📁 Changer",
+                dlMp3Label: "Convertir en MP3 au téléchargement",
+                enqueueDownloadBtn: "Ajouter à la file",
+                progressTitle: "Progression des tâches",
+                eventsTitle: "Journal des événements",
+                clearBtn: "Effacer",
+                clearConfirm: "Effacer la progression des tâches et le journal des événements ?",
+                logReady: "Prêt.",
+                queued: "Ajouté à la file",
+                preparingVideo: "Préparation de la vidéo",
+                preparingMp3: "Préparation du MP3",
+                downloading: "Téléchargement",
+                downloadingMp3: "Téléchargement MP3",
+                converting: "Conversion",
+                completed: "Terminé",
+                failed: "Erreur",
+                stageGeneratingGif: "Génération d'un GIF optimisé",
+                stageExtractingMp3: "Extraction de l'audio MP3",
+                logEnqueued: "Ajouté à la file",
+                logEvent: "Événement",
+                logError: "Erreur",
+                logQualitiesLoaded: "Qualités ≥ 480p chargées",
+                logNoQualities: "Aucun format ≥ 480p trouvé ; qualité automatique utilisée."
+            },
+            de: {
+                convertCardTitle: "Datei konvertieren (MP3 / GIF)",
+                filePathLabel: "Dateipfad",
+                browseBtn: "📁 Durchsuchen",
+                formatLabel: "Format",
+                optMp3: "MP3 (Ordner .../mp3)",
+                optGif: "GIF (Ordner .../gif)",
+                gifStartLabel: "Startsekunde (leer = 0)",
+                gifDurationLabel: "Dauer in Sek. (leer = komplett)",
+                enqueueConvertBtn: "Zur Warteschlange hinzufügen",
+                downloadCardTitle: "Von URL herunterladen",
+                urlLabel: "URL (YouTube, X, Instagram...)",
+                qualitiesBtn: "Qualitäten ≥ 480p",
+                qualityLabel: "Videoqualität (ab 480p)",
+                autoQuality: "Automatisch (beste verfügbar)",
+                saveDirLabel: "Zielordner",
+                changeDirBtn: "📁 Ändern",
+                convDirLabel: "Zielordner (leer = Standardordner)",
+                convDirBtn: "📁 Ändern",
+                dlMp3Label: "Beim Download in MP3 konvertieren",
+                enqueueDownloadBtn: "Zur Warteschlange hinzufügen",
+                progressTitle: "Aufgabenfortschritt",
+                eventsTitle: "Ereignisprotokoll",
+                clearBtn: "Leeren",
+                clearConfirm: "Aufgabenfortschritt und Ereignisprotokoll leeren?",
+                logReady: "Bereit.",
+                queued: "Zur Warteschlange hinzugefügt",
+                preparingVideo: "Video wird vorbereitet",
+                preparingMp3: "MP3 wird vorbereitet",
+                downloading: "Wird heruntergeladen",
+                downloadingMp3: "MP3 wird heruntergeladen",
+                converting: "Wird konvertiert",
+                completed: "Abgeschlossen",
+                failed: "Fehler",
+                stageGeneratingGif: "Optimiertes GIF wird erstellt",
+                stageExtractingMp3: "MP3-Audio wird extrahiert",
+                logEnqueued: "Zur Warteschlange hinzugefügt",
+                logEvent: "Ereignis",
+                logError: "Fehler",
+                logQualitiesLoaded: "Qualitäten ≥ 480p geladen",
+                logNoQualities: "Keine Formate ≥ 480p gefunden; automatische Qualität wird verwendet."
+            }
+        };
+
+        let currentLang = "en";
+
+        function t(key) {
+            const activeDict = I18N[currentLang] || {};
+            if (Object.prototype.hasOwnProperty.call(activeDict, key)) {
+                return activeDict[key];
+            }
+            return I18N.en[key] || key;
+        }
+
+        function translateStage(stage) {
+            if (!stage) return stage;
+            const mappedKey = STAGE_KEY_MAP[stage];
+            if (mappedKey) return t(mappedKey);
+            return stage;
+        }
+
+        function localizeEventPayload(evPayload) {
+            if (!evPayload || typeof evPayload !== "object") return evPayload;
+            const copy = { ...evPayload };
+            if (copy.payload && typeof copy.payload === "object") {
+                const inner = { ...copy.payload };
+                if (typeof inner.stage === "string") {
+                    inner.stage = translateStage(inner.stage);
+                }
+                copy.payload = inner;
+            }
+            return copy;
+        }
+
+        function renderLog() {
+            if (logEntries.length === 0) {
+                logEl.textContent = t("logReady");
+                return;
+            }
+            logEl.textContent = logEntries
+                .map((entry) => {
+                    if (entry.type === "ready") return t("logReady");
+                    if (entry.type === "enqueued") return `${t("logEnqueued")}: ${entry.value}`;
+                    if (entry.type === "qualities_loaded") return `${t("logQualitiesLoaded")}: ${entry.value}`;
+                    if (entry.type === "no_qualities") return t("logNoQualities");
+                    if (entry.type === "error") return `${t("logError")}: ${entry.value}`;
+                    if (entry.type === "event") {
+                        return `${t("logEvent")}: ${JSON.stringify(localizeEventPayload(entry.value))}`;
+                    }
+                    return `${t("logEvent")}: ${entry.value}`;
+                })
+                .join("\n");
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function addLogEntry(type, value = "") {
+            logEntries.push({ type, value });
+            renderLog();
+        }
+
+        function clearHistory() {
+            if (!window.confirm(t("clearConfirm"))) return;
+            jobElements.clear();
+            jobsListEl.innerHTML = "";
+            logEntries.length = 0;
+            addLogEntry("ready");
+        }
+
+        function updateJobCardDisplay(ui) {
+            const shortId = ui.jobId.slice(0, 8);
+            const pct = ui.percent;
+
+            if (ui.state === "Queued") {
+                ui.title.textContent = `${t("queued")} (${shortId})`;
+                ui.meta.textContent = "0%";
+                ui.fill.style.width = "0%";
+            } else if (ui.state === "Metadata") {
+                const prepText = ui.isMp3 ? t("preparingMp3") : t("preparingVideo");
+                renderJobTitle(ui, prepText);
+            } else if (ui.state === "Downloading") {
+                const dlText = ui.isMp3 ? t("downloadingMp3") : t("downloading");
+                renderJobTitle(ui, dlText);
+                ui.meta.textContent = `${pct.toFixed(1)}% · ${ui.speed} · ETA ${ui.eta}`;
+                ui.fill.style.width = `${pct}%`;
+            } else if (ui.state === "Converting") {
+                const stageText = ui.stage ? translateStage(ui.stage) : t("converting");
+                renderJobTitle(ui, stageText);
+                ui.meta.textContent = `${pct.toFixed(1)}%`;
+                ui.fill.style.width = `${pct}%`;
+            } else if (ui.state === "Completed") {
+                const targetLabel = ui.mediaTitle || ui.outputPath || shortId;
+                ui.title.textContent = `${t("completed")} · ${targetLabel}`;
+                ui.meta.textContent = "100%";
+                ui.fill.style.width = "100%";
+                ui.fill.classList.add("done");
+            } else if (ui.state === "Failed") {
+                ui.title.textContent = `${t("failed")}: ${ui.error}`;
+                ui.meta.textContent = t("failed");
+                ui.fill.classList.add("error");
+            }
+        }
+
+        function applyLanguage(code) {
+            currentLang = I18N[code] ? code : "en";
+            document.getElementById("langSelect").value = code;
+
+            const staticIds = [
+                "convertCardTitle",
+                "filePathLabel",
+                "browseBtn",
+                "formatLabel",
+                "optMp3",
+                "optGif",
+                "gifStartLabel",
+                "gifDurationLabel",
+                "enqueueConvertBtn",
+                "downloadCardTitle",
+                "urlLabel",
+                "qualitiesBtn",
+                "qualityLabel",
+                "dlMp3Label",
+                "saveDirLabel",
+                "changeDirBtn",
+                "convDirLabel",
+                "convDirBtn",
+                "enqueueDownloadBtn",
+                "progressTitle",
+                "eventsTitle",
+                "clearBtn"
+            ];
+
+            for (const id of staticIds) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = t(id);
+            }
+
+            const autoOpt = document.getElementById("optAutoQuality");
+            if (autoOpt) {
+                const autoText = t("autoQuality");
+                autoOpt.textContent = autoText;
+                autoOpt.dataset.label = autoText;
+            }
+
+            const htmlLang = currentLang === "es-AR" ? "es" : currentLang.split("-")[0];
+            document.documentElement.lang = htmlLang;
+
+            for (const ui of jobElements.values()) {
+                updateJobCardDisplay(ui);
+            }
+
+            renderLog();
+        }
+
+        function toggleGifTrim() {
+            const fmt = document.getElementById("convFmt").value;
+            const row = document.getElementById("gifTrimRow");
+            row.classList.toggle("visible", fmt === "gif");
+        }
+
+        function toggleQualityState() {
+            const isMp3 = document.getElementById("dlMp3").checked;
+            document.getElementById("dlQuality").disabled = isMp3;
+        }
+
+        async function browseFile() {
+            if (!invoke) return;
+            try {
+                const selected = await invoke("pick_media_file");
+                if (selected) document.getElementById("convInput").value = selected;
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        function ensureJobCard(jobId) {
+            if (jobElements.has(jobId)) return jobElements.get(jobId);
+
+            const card = document.createElement("div");
+            card.className = "job-item";
+
+            const header = document.createElement("div");
+            header.className = "job-header";
+
+            const title = document.createElement("span");
+            title.className = "job-title";
+
+            const meta = document.createElement("span");
+            meta.className = "job-meta";
+            meta.textContent = "0%";
+
+            const track = document.createElement("div");
+            track.className = "progress-track";
+
+            const fill = document.createElement("div");
+            fill.className = "progress-fill";
+
+            header.appendChild(title);
+            header.appendChild(meta);
+            track.appendChild(fill);
+            card.appendChild(header);
+            card.appendChild(track);
+            jobsListEl.prepend(card);
+
+            const entry = {
+                jobId,
+                card,
+                title,
+                meta,
+                fill,
+                state: "Queued",
+                stage: "",
+                percent: 0,
+                speed: "--",
+                eta: "--",
+                mediaTitle: null,
+                quality: null,
+                isMp3: false,
+                outputPath: "",
+                error: ""
+            };
+            jobElements.set(jobId, entry);
+            updateJobCardDisplay(entry);
+            return entry;
+        }
+
+        function renderJobTitle(ui, actionText) {
+            const base = ui.mediaTitle || ui.jobId.slice(0, 8);
+            const badgeText = ui.isMp3 ? "MP3" : (ui.quality || null);
+            ui.title.innerHTML = "";
+            ui.title.appendChild(document.createTextNode(`${actionText} · ${base}`));
+            if (badgeText) {
+                const badge = document.createElement("span");
+                badge.className = "badge-q";
+                badge.textContent = badgeText;
+                ui.title.appendChild(badge);
+            }
+        }
+
+        function handleJobEvent(evPayload) {
+            if (!evPayload || !evPayload.status || !evPayload.payload) return;
+            const { status, payload } = evPayload;
+            const jobId = payload.job_id;
+            if (!jobId) return;
+
+            const ui = ensureJobCard(jobId);
+
+            if (status === "Queued") {
+                ui.state = "Queued";
+                ui.percent = 0;
+            } else if (status === "Metadata") {
+                ui.state = "Metadata";
+                ui.mediaTitle = payload.title || null;
+                ui.quality = payload.quality || null;
+                ui.isMp3 = Boolean(payload.is_mp3);
+            } else if (status === "Downloading") {
+                ui.state = "Downloading";
+                ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
+                ui.speed = payload.speed || "--";
+                ui.eta = payload.eta || "--";
+            } else if (status === "Converting") {
+                ui.state = "Converting";
+                ui.stage = payload.stage || "";
+                ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
+            } else if (status === "Completed") {
+                ui.state = "Completed";
+                ui.percent = 100;
+                ui.outputPath = payload.output_path || "";
+            } else if (status === "Failed") {
+                ui.state = "Failed";
+                ui.error = payload.error || "";
+            }
+
+            updateJobCardDisplay(ui);
+        }
+
+        if (listen) {
+            listen("nexora:job-event", (ev) => {
+                handleJobEvent(ev.payload);
+                addLogEntry("event", ev.payload);
+            });
+        }
+
+        async function loadQualities() {
+            if (!invoke) return;
+            const url = document.getElementById("dlUrl").value.trim().replace(/^["']|["']$/g, "");
+            if (!url) return;
+
+            const sel = document.getElementById("dlQuality");
+            const autoText = t("autoQuality");
+            sel.innerHTML = `<option value="" data-label="${autoText}">${autoText}</option>`;
+
+            try {
+                const list = await invoke("inspect_url_qualities", { url });
+                if (!Array.isArray(list) || list.length === 0) {
+                    addLogEntry("no_qualities");
+                    return;
+                }
+                for (const q of list) {
+                    const opt = document.createElement("option");
+                    opt.value = q.format_selector;
+                    opt.dataset.label = q.label;
+                    opt.textContent = q.label;
+                    sel.appendChild(opt);
+                }
+                addLogEntry("qualities_loaded", list.map((x) => x.label).join(", "));
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        function parseOptionalFloat(id) {
+            const raw = document.getElementById(id).value.trim().replace(",", ".");
+            if (!raw) return null;
+            const num = Number(raw);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        async function pickConvertDir() {
+            if (!invoke) return;
+            try {
+                const dir = await invoke("pick_folder");
+                if (dir) document.getElementById("convDir").value = dir;
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        function clearConvertDir() {
+            document.getElementById("convDir").value = "";
+        }
+
+        async function startConvert() {
+            if (!invoke) return;
+            try {
+                const input = document.getElementById("convInput").value.trim().replace(/^["']|["']$/g, "");
+                if (!input) return;
+                const fmt = document.getElementById("convFmt").value;
+                const outputDir = document.getElementById("convDir").value.trim() || null;
+                let id;
+                if (fmt === "gif") {
+                    const startSec = parseOptionalFloat("gifStart");
+                    const durationSec = parseOptionalFloat("gifDuration");
+                    id = await invoke("enqueue_gif", {
+                        input,
+                        outputDir,
+                        fps: DEFAULT_GIF_FPS,
+                        width: DEFAULT_GIF_WIDTH,
+                        startSec,
+                        durationSec,
+                    });
+                } else {
+                    id = await invoke("enqueue_mp3", { input, outputDir, bitrateKbps: 192 });
+                }
+                ensureJobCard(id);
+                addLogEntry("enqueued", String(id));
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        async function loadDownloadDir() {
+            if (!invoke) return;
+            try {
+                const dir = await invoke("get_download_dir");
+                document.getElementById("dlDir").value = dir;
+                document.getElementById("convDir").placeholder = dir;
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        async function changeDownloadDir() {
+            if (!invoke) return;
+            try {
+                const dir = await invoke("pick_download_dir");
+                if (dir) {
+                    document.getElementById("dlDir").value = dir;
+                    document.getElementById("convDir").placeholder = dir;
+                }
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        async function startDownload() {
+            if (!invoke) return;
+            try {
+                const url = document.getElementById("dlUrl").value.trim().replace(/^["']|["']$/g, "");
+                if (!url) return;
+                const convertToMp3 = document.getElementById("dlMp3").checked;
+                const sel = document.getElementById("dlQuality");
+                const rawSelector = sel.value;
+                const selectedOpt = sel.options[sel.selectedIndex];
+                const qualityLabel = convertToMp3 ? "MP3" : (selectedOpt?.dataset?.label || t("autoQuality"));
+                const qualitySelector = convertToMp3 || !rawSelector ? null : rawSelector;
+                const id = await invoke("enqueue_download", {
+                    url,
+                    convertToMp3,
+                    qualityLabel,
+                    qualitySelector,
+                });
+                ensureJobCard(id);
+                addLogEntry("enqueued", String(id));
+            } catch (err) {
+                addLogEntry("error", String(err));
+            }
+        }
+
+        applyLanguage("en");
+        addLogEntry("ready");
+        loadDownloadDir();
+    </script>
+</body>
+
+</html>
