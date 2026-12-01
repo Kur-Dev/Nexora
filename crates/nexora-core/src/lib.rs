@@ -1,23 +1,27 @@
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::{Arc, OnceLock};
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 use tokio::runtime::{Handle, Runtime};
-use tokio::sync::{RwLock, Semaphore, broadcast};
+use tokio::sync::{Notify, RwLock, Semaphore, broadcast};
 use uuid::Uuid;
 
 pub mod settings;
+pub mod tools;
 
-/// Crea un `Command` que en Windows NO abre una ventana de consola
-/// (ffmpeg, ffprobe y yt-dlp son programas de consola).
 fn hidden_command(program: &str) -> Command {
+    let resolved_program = tools::resolve_tool_program(program);
+    let child_path = tools::build_child_path();
+
     #[allow(unused_mut)]
-    let mut cmd = Command::new(program);
+    let mut cmd = Command::new(&resolved_program);
+    cmd.env("PATH", child_path);
+
     #[cfg(windows)]
     {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -26,7 +30,31 @@ fn hidden_command(program: &str) -> Command {
     cmd
 }
 
-/// Idioma activo en Nexora (`en` por defecto para GitHub, `es-AR` español argentino, o cualquier código/diccionario adicional).
+fn apply_configured_cookies(cmd: &mut Command) {
+    if let Some(browser) = settings::cookies_browser() {
+        cmd.arg("--cookies-from-browser").arg(browser);
+    }
+}
+
+fn format_ytdlp_error(prefix: &str, raw_err: &str) -> String {
+    let trimmed = raw_err.trim();
+    let lower = trimmed.to_lowercase();
+
+    if lower.contains("sign in to confirm your age") || lower.contains("age-restricted") {
+        return format!(
+            "{prefix}: {trimmed}. Sugerencia: activá las cookies del navegador (se recomienda Firefox) con una cuenta secundaria verificada e iniciada."
+        );
+    }
+
+    if lower.contains("could not copy chrome cookie database") {
+        return format!(
+            "{prefix}: {trimmed}. Sugerencia: cerrá el navegador Chromium o usá Firefox para evitar que bloquee la base de datos de cookies."
+        );
+    }
+
+    format!("{prefix}: {trimmed}")
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Language {
     En,
@@ -58,7 +86,6 @@ impl Language {
     }
 }
 
-/// Textos traducidos del motor y las interfaces.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Translations {
     pub app_name: String,
@@ -124,7 +151,6 @@ impl Translations {
                 gif_fps_label: "FPS".to_string(),
                 gif_width_label: "Ancho en px".to_string(),
             },
-            // Inglés por defecto (y fallback para otros idiomas como "ru" hasta agregar un diccionario externo).
             Language::En | Language::Other(_) => Self {
                 app_name: "Nexora".to_string(),
                 subtitle: "MP3 · Trimmed GIF · Playlists/Mixes · Downloader".to_string(),
@@ -163,7 +189,6 @@ impl Translations {
 pub struct ConcurrencyConfig {
     pub max_downloads: usize,
     pub max_conversions: usize,
-    /// Límite máximo de elementos a inspeccionar/mostrar en un mix o playlist.
     pub playlist_limit: usize,
     pub language: Language,
 }
@@ -179,36 +204,25 @@ impl Default for ConcurrencyConfig {
     }
 }
 
-/// Representa un elemento dentro de un Mix o Playlist detectado por `yt-dlp`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlaylistEntry {
-    /// Índice base 1 tal como lo espera `--playlist-items` de `yt-dlp`.
     pub index: usize,
-    /// Título del video o canción.
     pub title: String,
-    /// URL directa del elemento (si está disponible).
     pub url: Option<String>,
 }
 
-/// Información de un Mix o Playlist consultada previamente sin descargar.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlaylistInfo {
     pub title: String,
     pub entries: Vec<PlaylistEntry>,
-    /// `true` si el mix/lista tenía más elementos que el límite configurado.
     pub truncated: bool,
 }
 
-/// Calidad de video disponible (>= 480p) detectada para una URL.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VideoQualityOption {
-    /// Etiqueta legible, ej: `"2160p60 (4K)"`, `"1080p60"`, `"720p"`, `"480p"`.
     pub label: String,
-    /// Altura en píxeles (ej: 480, 720, 1080, 1440, 2160).
     pub height: u32,
-    /// FPS máximos detectados para esa altura.
     pub fps: u32,
-    /// Selector de formato `yt-dlp` listo para usar.
     pub format_selector: String,
 }
 
@@ -223,11 +237,13 @@ pub enum ConversionKind {
     Mp4ToGif {
         input: PathBuf,
         output: PathBuf,
-        fps: u8,
-        width: u16,
-        /// Segundo inicial del recorte (ej: `10.0`). Si es `None`, empieza desde el inicio.
+        /// `None` conserva los FPS originales del video.
+        fps: Option<u8>,
+        /// `None` conserva el ancho original (o se calcula desde `height`).
+        width: Option<u16>,
+        /// `None` conserva el alto original (o se calcula manteniendo proporción desde `width`).
+        height: Option<u16>,
         start_sec: Option<f64>,
-        /// Duración del GIF en segundos (ej: `6.0`). Si es `None`, convierte hasta el final.
         duration_sec: Option<f64>,
     },
     PdfToMarkdown {
@@ -242,11 +258,8 @@ pub enum ConversionKind {
         url: String,
         output_dir: PathBuf,
         convert_to_mp3: bool,
-        /// Etiqueta legible de calidad elegida (ej: `"1080p60"`, `"Automática"`).
         quality_label: Option<String>,
-        /// Selector de formato de video opcional (ej: height >= 480). Si es `None`, usa el mejor disponible.
         quality_selector: Option<String>,
-        /// Si es `Some(indices)`, descarga solo esos índices (base 1). Si es `None`, descarga todo.
         playlist_items: Option<Vec<usize>>,
     },
 }
@@ -284,10 +297,52 @@ pub enum JobEvent {
         job_id: Uuid,
         output_path: PathBuf,
     },
+    Cancelled {
+        job_id: Uuid,
+    },
     Failed {
         job_id: Uuid,
         error: String,
     },
+}
+
+#[derive(Debug, Clone)]
+struct JobCancellationHandle {
+    cancelled: Arc<std::sync::atomic::AtomicBool>,
+    notify: Arc<Notify>,
+}
+
+impl JobCancellationHandle {
+    fn new() -> Self {
+        Self {
+            cancelled: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            notify: Arc::new(Notify::new()),
+        }
+    }
+
+    fn cancel(&self) {
+        self.cancelled
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        self.notify.notify_waiters();
+    }
+
+    fn is_cancelled(&self) -> bool {
+        self.cancelled.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    async fn cancelled(&self) {
+        if self.is_cancelled() {
+            return;
+        }
+        self.notify.notified().await;
+    }
+}
+
+#[derive(Debug)]
+enum JobExecutionOutcome {
+    Completed,
+    Cancelled,
+    Failed(String),
 }
 
 fn fallback_runtime() -> Option<&'static Runtime> {
@@ -312,6 +367,7 @@ pub struct JobManager {
     download_sem: Arc<Semaphore>,
     conversion_sem: Arc<Semaphore>,
     events_tx: broadcast::Sender<JobEvent>,
+    cancellations: Arc<std::sync::RwLock<HashMap<Uuid, JobCancellationHandle>>>,
 }
 
 impl JobManager {
@@ -322,6 +378,7 @@ impl JobManager {
             conversion_sem: Arc::new(Semaphore::new(config.max_conversions.max(1))),
             config: Arc::new(RwLock::new(config)),
             events_tx,
+            cancellations: Arc::new(std::sync::RwLock::new(HashMap::new())),
         }
     }
 
@@ -339,7 +396,6 @@ impl JobManager {
         cfg.clone()
     }
 
-    /// Ajusta los límites de concurrencia en caliente para los trabajos nuevos.
     pub async fn set_limits(&self, max_downloads: usize, max_conversions: usize) {
         let next_dl = max_downloads.max(1);
         let next_cv = max_conversions.max(1);
@@ -359,19 +415,47 @@ impl JobManager {
         cfg.max_conversions = next_cv;
     }
 
+    pub fn cancel(&self, job_id: Uuid) -> bool {
+        if let Ok(guard) = self.cancellations.read()
+            && let Some(handle) = guard.get(&job_id)
+        {
+            handle.cancel();
+            return true;
+        }
+        false
+    }
+
     pub fn enqueue(&self, kind: ConversionKind) -> Uuid {
         let job_id = Uuid::new_v4();
         let tx = self.events_tx.clone();
         let dl_sem = self.download_sem.clone();
         let cv_sem = self.conversion_sem.clone();
+        let cancellations = self.cancellations.clone();
+        let config = self.config.clone();
+
+        let cancel_handle = JobCancellationHandle::new();
+        if let Ok(mut guard) = cancellations.write() {
+            guard.insert(job_id, cancel_handle.clone());
+        }
 
         let _ = tx.send(JobEvent::Queued { job_id });
 
         spawn_on_tokio(async move {
-            let permit_res = if kind.is_download() {
-                dl_sem.acquire_owned().await
-            } else {
-                cv_sem.acquire_owned().await
+            let permit_res = tokio::select! {
+                _ = cancel_handle.cancelled() => {
+                    let _ = tx.send(JobEvent::Cancelled { job_id });
+                    if let Ok(mut guard) = cancellations.write() {
+                        guard.remove(&job_id);
+                    }
+                    return;
+                }
+                res = async {
+                    if kind.is_download() {
+                        dl_sem.acquire_owned().await
+                    } else {
+                        cv_sem.acquire_owned().await
+                    }
+                } => res
             };
 
             let _permit = match permit_res {
@@ -381,12 +465,38 @@ impl JobManager {
                         job_id,
                         error: format!("Error adquiriendo slot de ejecución: {e}"),
                     });
+                    if let Ok(mut guard) = cancellations.write() {
+                        guard.remove(&job_id);
+                    }
                     return;
                 }
             };
 
-            if let Err(err) = run_job(job_id, kind, &tx).await {
-                let _ = tx.send(JobEvent::Failed { job_id, error: err });
+            if cancel_handle.is_cancelled() {
+                let _ = tx.send(JobEvent::Cancelled { job_id });
+                if let Ok(mut guard) = cancellations.write() {
+                    guard.remove(&job_id);
+                }
+                return;
+            }
+
+            let playlist_limit = {
+                let cfg = config.read().await;
+                cfg.playlist_limit.max(1)
+            };
+
+            match run_job(job_id, kind, playlist_limit, &cancel_handle, &tx).await {
+                JobExecutionOutcome::Completed => {}
+                JobExecutionOutcome::Cancelled => {
+                    let _ = tx.send(JobEvent::Cancelled { job_id });
+                }
+                JobExecutionOutcome::Failed(err) => {
+                    let _ = tx.send(JobEvent::Failed { job_id, error: err });
+                }
+            }
+
+            if let Ok(mut guard) = cancellations.write() {
+                guard.remove(&job_id);
             }
         });
 
@@ -394,7 +504,6 @@ impl JobManager {
     }
 }
 
-/// Asegura que exista la carpeta padre de un archivo de salida antes de invocar `ffmpeg`.
 async fn ensure_parent_dir(output: &PathBuf) -> Result<(), String> {
     if let Some(parent) = output.parent()
         && !parent.as_os_str().is_empty()
@@ -406,15 +515,20 @@ async fn ensure_parent_dir(output: &PathBuf) -> Result<(), String> {
     Ok(())
 }
 
-/// Obtiene metadatos rápidos (título y mejor resolución disponible si no se especificó).
+async fn kill_child_process(child: &mut Child) {
+    let _ = child.kill().await;
+    let _ = child.wait().await;
+}
+
 async fn probe_url_metadata(url: &str, quality_label: Option<&str>) -> (String, Option<String>) {
-    let output = hidden_command("yt-dlp")
-        .arg("--dump-single-json")
+    let mut cmd = hidden_command("yt-dlp");
+    cmd.arg("--dump-single-json")
         .arg("--no-warnings")
         .arg("--no-playlist")
-        .arg(url)
-        .output()
-        .await;
+        .arg(url);
+    apply_configured_cookies(&mut cmd);
+
+    let output = cmd.output().await;
 
     let Ok(out) = output else {
         return (url.to_string(), quality_label.map(|s| s.to_string()));
@@ -455,21 +569,25 @@ async fn probe_url_metadata(url: &str, quality_label: Option<&str>) -> (String, 
     (title, resolved_quality)
 }
 
-/// Consulta los formatos de video disponibles para una URL y devuelve los que tengan `height >= 480`,
-/// ordenados de mayor a menor resolución.
 pub async fn inspect_video_qualities(url: &str) -> Result<Vec<VideoQualityOption>, String> {
-    let output = hidden_command("yt-dlp")
-        .arg("--dump-single-json")
+    let mut cmd = hidden_command("yt-dlp");
+    cmd.arg("--dump-single-json")
         .arg("--no-warnings")
         .arg("--no-playlist")
-        .arg(url)
+        .arg(url);
+    apply_configured_cookies(&mut cmd);
+
+    let output = cmd
         .output()
         .await
         .map_err(|e| format!("No se pudo consultar calidades con yt-dlp: {e}"))?;
 
     if !output.status.success() {
         let err_txt = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("yt-dlp no pudo leer calidades: {}", err_txt.trim()));
+        return Err(format_ytdlp_error(
+            "yt-dlp no pudo leer calidades",
+            &err_txt,
+        ));
     }
 
     let raw_json = String::from_utf8_lossy(&output.stdout);
@@ -542,24 +660,26 @@ pub async fn inspect_video_qualities(url: &str) -> Result<Vec<VideoQualityOption
     Ok(options)
 }
 
-/// Inspecciona una URL con `yt-dlp` limitando la cantidad de entradas (`limit`, por defecto 30).
 pub async fn inspect_playlist(url: &str, limit: usize) -> Result<Option<PlaylistInfo>, String> {
     let effective_limit = limit.max(1);
 
-    let output = hidden_command("yt-dlp")
-        .arg("--flat-playlist")
+    let mut cmd = hidden_command("yt-dlp");
+    cmd.arg("--flat-playlist")
         .arg("--dump-single-json")
         .arg("--no-warnings")
         .arg("--playlist-items")
         .arg(format!("1-{effective_limit}"))
-        .arg(url)
+        .arg(url);
+    apply_configured_cookies(&mut cmd);
+
+    let output = cmd
         .output()
         .await
         .map_err(|e| format!("No se pudo consultar la URL con yt-dlp: {e}"))?;
 
     if !output.status.success() {
         let err_txt = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("yt-dlp no pudo leer la lista: {}", err_txt.trim()));
+        return Err(format_ytdlp_error("yt-dlp no pudo leer la lista", &err_txt));
     }
 
     let raw_json = String::from_utf8_lossy(&output.stdout);
@@ -615,11 +735,42 @@ pub async fn inspect_playlist(url: &str, limit: usize) -> Result<Option<Playlist
     }))
 }
 
+fn build_gif_filter_complex(fps: Option<u8>, width: Option<u16>, height: Option<u16>) -> String {
+    let mut chain: Vec<String> = Vec::new();
+
+    if let Some(f) = fps {
+        chain.push(format!("fps={f}"));
+    }
+
+    match (width, height) {
+        (Some(w), Some(h)) => chain.push(format!("scale={w}:{h}:flags=lanczos")),
+        (Some(w), None) => chain.push(format!("scale={w}:-2:flags=lanczos")),
+        (None, Some(h)) => chain.push(format!("scale=-2:{h}:flags=lanczos")),
+        (None, None) => {}
+    }
+
+    let prefix = if chain.is_empty() {
+        String::new()
+    } else {
+        format!("{},", chain.join(","))
+    };
+
+    format!(
+        "{prefix}split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=single[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3"
+    )
+}
+
 async fn run_job(
     job_id: Uuid,
     kind: ConversionKind,
+    playlist_limit: usize,
+    cancel_handle: &JobCancellationHandle,
     tx: &broadcast::Sender<JobEvent>,
-) -> Result<(), String> {
+) -> JobExecutionOutcome {
+    if cancel_handle.is_cancelled() {
+        return JobExecutionOutcome::Cancelled;
+    }
+
     match kind {
         ConversionKind::Mp4ToMp3 {
             input,
@@ -627,12 +778,14 @@ async fn run_job(
             bitrate_kbps,
         } => {
             if !input.exists() {
-                return Err(format!(
+                return JobExecutionOutcome::Failed(format!(
                     "No se encontró el archivo de entrada: {}",
                     input.display()
                 ));
             }
-            ensure_parent_dir(&output).await?;
+            if let Err(e) = ensure_parent_dir(&output).await {
+                return JobExecutionOutcome::Failed(e);
+            }
 
             let file_name = input
                 .file_stem()
@@ -666,13 +819,25 @@ async fn run_job(
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null());
 
-            run_ffmpeg_with_progress(cmd, job_id, duration_sec, "Extrayendo audio MP3", tx).await?;
-
-            let _ = tx.send(JobEvent::Completed {
+            match run_ffmpeg_with_progress(
+                cmd,
                 job_id,
-                output_path: output,
-            });
-            Ok(())
+                duration_sec,
+                "Extrayendo audio MP3",
+                cancel_handle,
+                tx,
+            )
+            .await
+            {
+                JobExecutionOutcome::Completed => {
+                    let _ = tx.send(JobEvent::Completed {
+                        job_id,
+                        output_path: output,
+                    });
+                    JobExecutionOutcome::Completed
+                }
+                other => other,
+            }
         }
 
         ConversionKind::Mp4ToGif {
@@ -680,25 +845,39 @@ async fn run_job(
             output,
             fps,
             width,
+            height,
             start_sec,
             duration_sec,
         } => {
             if !input.exists() {
-                return Err(format!(
+                return JobExecutionOutcome::Failed(format!(
                     "No se encontró el archivo de entrada: {}",
                     input.display()
                 ));
             }
-            ensure_parent_dir(&output).await?;
+            if let Err(e) = ensure_parent_dir(&output).await {
+                return JobExecutionOutcome::Failed(e);
+            }
 
             let file_name = input
                 .file_stem()
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_else(|| "Archivo".to_string());
+
+            let size_tag = match (width, height) {
+                (Some(w), Some(h)) => format!("{w}×{h}"),
+                (Some(w), None) => format!("{w}px"),
+                (None, Some(h)) => format!("{}px alto", h),
+                (None, None) => "Original".to_string(),
+            };
+            let fps_tag = fps
+                .map(|f| format!("{f}fps"))
+                .unwrap_or_else(|| "FPS orig.".to_string());
+
             let _ = tx.send(JobEvent::Metadata {
                 job_id,
                 title: file_name,
-                quality: Some(format!("{width}px · {fps}fps")),
+                quality: Some(format!("{size_tag} · {fps_tag}")),
                 is_mp3: false,
             });
 
@@ -710,10 +889,7 @@ async fn run_job(
                 _ => total_video_sec,
             };
 
-            // Pipeline rápido y nítido: escalado bilinear/lanczos ligero + palettegen en una sola pasada y dither bayer ordenado
-            let filter_complex = format!(
-                "fps={fps},scale={width}:-1:flags=bilinear,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=single[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3"
-            );
+            let filter_complex = build_gif_filter_complex(fps, width, height);
 
             let mut cmd = hidden_command("ffmpeg");
             cmd.arg("-y").arg("-threads").arg("0");
@@ -743,20 +919,25 @@ async fn run_job(
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null());
 
-            run_ffmpeg_with_progress(
+            match run_ffmpeg_with_progress(
                 cmd,
                 job_id,
                 target_progress_sec,
                 "Generando GIF optimizado",
+                cancel_handle,
                 tx,
             )
-            .await?;
-
-            let _ = tx.send(JobEvent::Completed {
-                job_id,
-                output_path: output,
-            });
-            Ok(())
+            .await
+            {
+                JobExecutionOutcome::Completed => {
+                    let _ = tx.send(JobEvent::Completed {
+                        job_id,
+                        output_path: output,
+                    });
+                    JobExecutionOutcome::Completed
+                }
+                other => other,
+            }
         }
 
         ConversionKind::PdfToMarkdown { input, output } => {
@@ -767,9 +948,14 @@ async fn run_job(
             });
 
             if !input.exists() {
-                return Err(format!("El archivo PDF no existe: {}", input.display()));
+                return JobExecutionOutcome::Failed(format!(
+                    "El archivo PDF no existe: {}",
+                    input.display()
+                ));
             }
-            ensure_parent_dir(&output).await?;
+            if let Err(e) = ensure_parent_dir(&output).await {
+                return JobExecutionOutcome::Failed(e);
+            }
 
             let _ = tx.send(JobEvent::Converting {
                 job_id,
@@ -781,7 +967,7 @@ async fn run_job(
                 job_id,
                 output_path: output,
             });
-            Ok(())
+            JobExecutionOutcome::Completed
         }
 
         ConversionKind::MarkdownToPdf { input, output } => {
@@ -792,12 +978,14 @@ async fn run_job(
             });
 
             if !input.exists() {
-                return Err(format!(
+                return JobExecutionOutcome::Failed(format!(
                     "El archivo Markdown no existe: {}",
                     input.display()
                 ));
             }
-            ensure_parent_dir(&output).await?;
+            if let Err(e) = ensure_parent_dir(&output).await {
+                return JobExecutionOutcome::Failed(e);
+            }
 
             let _ = tx.send(JobEvent::Converting {
                 job_id,
@@ -809,7 +997,7 @@ async fn run_job(
                 job_id,
                 output_path: output,
             });
-            Ok(())
+            JobExecutionOutcome::Completed
         }
 
         ConversionKind::DownloadUrl {
@@ -822,6 +1010,10 @@ async fn run_job(
         } => {
             let (title, resolved_quality) =
                 probe_url_metadata(&url, quality_label.as_deref()).await;
+
+            if cancel_handle.is_cancelled() {
+                return JobExecutionOutcome::Cancelled;
+            }
 
             let _ = tx.send(JobEvent::Metadata {
                 job_id,
@@ -837,9 +1029,11 @@ async fn run_job(
             let sub_folder = if convert_to_mp3 { "mp3" } else { "mp4" };
             let final_dir = output_dir.join(sub_folder);
 
-            tokio::fs::create_dir_all(&final_dir)
-                .await
-                .map_err(|e| format!("No se pudo crear la carpeta de salida: {e}"))?;
+            if let Err(e) = tokio::fs::create_dir_all(&final_dir).await {
+                return JobExecutionOutcome::Failed(format!(
+                    "No se pudo crear la carpeta de salida: {e}"
+                ));
+            }
 
             let out_template = final_dir.join("%(title)s [%(id)s].%(ext)s");
 
@@ -850,6 +1044,7 @@ async fn run_job(
                 .arg("download:PROG|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s")
                 .arg("-o")
                 .arg(out_template);
+            apply_configured_cookies(&mut cmd);
 
             if !convert_to_mp3 {
                 if let Some(selector) = quality_selector
@@ -863,12 +1058,19 @@ async fn run_job(
             if let Some(items) = playlist_items
                 && !items.is_empty()
             {
-                let items_str = items
-                    .iter()
+                let bounded_items: Vec<String> = items
+                    .into_iter()
+                    .filter(|n| *n >= 1 && *n <= playlist_limit)
                     .map(|n| n.to_string())
-                    .collect::<Vec<_>>()
-                    .join(",");
-                cmd.arg("--playlist-items").arg(items_str);
+                    .collect();
+
+                if !bounded_items.is_empty() {
+                    cmd.arg("--playlist-items").arg(bounded_items.join(","));
+                } else {
+                    cmd.arg("--no-playlist");
+                }
+            } else {
+                cmd.arg("--no-playlist");
             }
 
             if convert_to_mp3 {
@@ -881,26 +1083,55 @@ async fn run_job(
 
             cmd.arg(&url).stdout(Stdio::piped()).stderr(Stdio::piped());
 
-            let mut child = cmd
-                .spawn()
-                .map_err(|e| format!("No se pudo ejecutar yt-dlp: {e}"))?;
+            let mut child = match cmd.spawn() {
+                Ok(c) => c,
+                Err(e) => {
+                    return JobExecutionOutcome::Failed(format!("No se pudo ejecutar yt-dlp: {e}"));
+                }
+            };
 
-            let stdout = child
-                .stdout
-                .take()
-                .ok_or_else(|| "No se pudo capturar stdout de yt-dlp".to_string())?;
+            let stdout = match child.stdout.take() {
+                Some(s) => s,
+                None => {
+                    kill_child_process(&mut child).await;
+                    return JobExecutionOutcome::Failed(
+                        "No se pudo capturar stdout de yt-dlp".to_string(),
+                    );
+                }
+            };
 
-            let re = Regex::new(r"PROG\|([^|]+)\|([^|]+)\|([^\r\n]+)")
-                .map_err(|e| format!("Error compilando regex: {e}"))?;
+            let stderr = child.stderr.take();
+
+            let re = match Regex::new(r"PROG\|([^|]+)\|([^|]+)\|([^\r\n]+)") {
+                Ok(r) => r,
+                Err(e) => {
+                    kill_child_process(&mut child).await;
+                    return JobExecutionOutcome::Failed(format!("Error compilando regex: {e}"));
+                }
+            };
 
             let mut reader = BufReader::new(stdout);
             let mut buf = Vec::new();
             loop {
                 buf.clear();
-                let n = reader
-                    .read_until(b'\n', &mut buf)
-                    .await
-                    .map_err(|e| format!("Error leyendo salida de yt-dlp: {e}"))?;
+                let read_res = tokio::select! {
+                    _ = cancel_handle.cancelled() => {
+                        kill_child_process(&mut child).await;
+                        return JobExecutionOutcome::Cancelled;
+                    }
+                    res = reader.read_until(b'\n', &mut buf) => res
+                };
+
+                let n = match read_res {
+                    Ok(count) => count,
+                    Err(e) => {
+                        kill_child_process(&mut child).await;
+                        return JobExecutionOutcome::Failed(format!(
+                            "Error leyendo salida de yt-dlp: {e}"
+                        ));
+                    }
+                };
+
                 if n == 0 {
                     break;
                 }
@@ -934,20 +1165,45 @@ async fn run_job(
                 }
             }
 
-            let status = child
-                .wait()
-                .await
-                .map_err(|e| format!("Error esperando a yt-dlp: {e}"))?;
+            let mut stderr_txt = String::new();
+            if let Some(err_pipe) = stderr {
+                let mut err_reader = BufReader::new(err_pipe);
+                let _ =
+                    tokio::io::AsyncReadExt::read_to_string(&mut err_reader, &mut stderr_txt).await;
+            }
+
+            let wait_res = tokio::select! {
+                _ = cancel_handle.cancelled() => {
+                    kill_child_process(&mut child).await;
+                    return JobExecutionOutcome::Cancelled;
+                }
+                res = child.wait() => res
+            };
+
+            if cancel_handle.is_cancelled() {
+                return JobExecutionOutcome::Cancelled;
+            }
+
+            let status = match wait_res {
+                Ok(st) => st,
+                Err(e) => {
+                    return JobExecutionOutcome::Failed(format!("Error esperando a yt-dlp: {e}"));
+                }
+            };
 
             if !status.success() {
-                return Err(format!("yt-dlp finalizó con error ({status})"));
+                let prefix = format!("yt-dlp finalizó con error ({status})");
+                if stderr_txt.trim().is_empty() {
+                    return JobExecutionOutcome::Failed(prefix);
+                }
+                return JobExecutionOutcome::Failed(format_ytdlp_error(&prefix, &stderr_txt));
             }
 
             let _ = tx.send(JobEvent::Completed {
                 job_id,
                 output_path: final_dir,
             });
-            Ok(())
+            JobExecutionOutcome::Completed
         }
     }
 }
@@ -978,25 +1234,46 @@ async fn run_ffmpeg_with_progress(
     job_id: Uuid,
     duration_sec: f64,
     stage: &str,
+    cancel_handle: &JobCancellationHandle,
     tx: &broadcast::Sender<JobEvent>,
-) -> Result<(), String> {
-    let mut child = cmd
-        .spawn()
-        .map_err(|e| format!("No se pudo ejecutar ffmpeg: {e}"))?;
+) -> JobExecutionOutcome {
+    let mut child = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => {
+            return JobExecutionOutcome::Failed(format!("No se pudo ejecutar ffmpeg: {e}"));
+        }
+    };
 
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| "No se pudo capturar stdout de ffmpeg".to_string())?;
+    let stdout = match child.stdout.take() {
+        Some(s) => s,
+        None => {
+            kill_child_process(&mut child).await;
+            return JobExecutionOutcome::Failed("No se pudo capturar stdout de ffmpeg".to_string());
+        }
+    };
 
     let mut reader = BufReader::new(stdout);
     let mut buf = Vec::new();
     loop {
         buf.clear();
-        let n = reader
-            .read_until(b'\n', &mut buf)
-            .await
-            .map_err(|e| format!("Error leyendo progreso de ffmpeg: {e}"))?;
+        let read_res = tokio::select! {
+            _ = cancel_handle.cancelled() => {
+                kill_child_process(&mut child).await;
+                return JobExecutionOutcome::Cancelled;
+            }
+            res = reader.read_until(b'\n', &mut buf) => res
+        };
+
+        let n = match read_res {
+            Ok(count) => count,
+            Err(e) => {
+                kill_child_process(&mut child).await;
+                return JobExecutionOutcome::Failed(format!(
+                    "Error leyendo progreso de ffmpeg: {e}"
+                ));
+            }
+        };
+
         if n == 0 {
             break;
         }
@@ -1017,13 +1294,27 @@ async fn run_ffmpeg_with_progress(
         }
     }
 
-    let status = child
-        .wait()
-        .await
-        .map_err(|e| format!("Error esperando a ffmpeg: {e}"))?;
+    let wait_res = tokio::select! {
+        _ = cancel_handle.cancelled() => {
+            kill_child_process(&mut child).await;
+            return JobExecutionOutcome::Cancelled;
+        }
+        res = child.wait() => res
+    };
+
+    if cancel_handle.is_cancelled() {
+        return JobExecutionOutcome::Cancelled;
+    }
+
+    let status = match wait_res {
+        Ok(st) => st,
+        Err(e) => {
+            return JobExecutionOutcome::Failed(format!("Error esperando a ffmpeg: {e}"));
+        }
+    };
 
     if !status.success() {
-        return Err(format!("ffmpeg finalizó con error ({status})"));
+        return JobExecutionOutcome::Failed(format!("ffmpeg finalizó con error ({status})"));
     }
 
     let _ = tx.send(JobEvent::Converting {
@@ -1032,5 +1323,5 @@ async fn run_ffmpeg_with_progress(
         stage: stage.to_string(),
     });
 
-    Ok(())
+    JobExecutionOutcome::Completed
 }

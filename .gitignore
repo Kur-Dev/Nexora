@@ -7,6 +7,7 @@
 *.exe
 *.dll
 *.zip
+dist_zips/
 
 # Descargas de prueba
 /descargas

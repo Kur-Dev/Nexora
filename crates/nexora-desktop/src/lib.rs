@@ -1,9 +1,10 @@
 use nexora_core::{
     ConcurrencyConfig, ConversionKind, JobManager, PlaylistInfo, VideoQualityOption,
     inspect_playlist, inspect_video_qualities,
+    tools::{ToolsReport, inspect_tools_status, install_tools_with_winget},
 };
 use std::path::PathBuf;
-use tauri::Emitter;
+use tauri::{AppHandle, Emitter};
 use uuid::Uuid;
 
 struct DesktopState {
@@ -88,6 +89,7 @@ fn enqueue_gif(
     output_dir: Option<PathBuf>,
     fps: Option<u8>,
     width: Option<u16>,
+    height: Option<u16>,
     start_sec: Option<f64>,
     duration_sec: Option<f64>,
     state: tauri::State<'_, DesktopState>,
@@ -105,11 +107,16 @@ fn enqueue_gif(
         }
     });
 
+    let safe_fps = fps.map(|f| f.clamp(1, 30));
+    let safe_width = width.filter(|&w| w > 0);
+    let safe_height = height.filter(|&h| h > 0);
+
     Ok(state.manager.enqueue(ConversionKind::Mp4ToGif {
         input,
         output: out,
-        fps: fps.unwrap_or(12),
-        width: width.unwrap_or(480),
+        fps: safe_fps,
+        width: safe_width,
+        height: safe_height,
         start_sec,
         duration_sec,
     }))
@@ -135,7 +142,11 @@ fn enqueue_download(
     }))
 }
 
-/// Abre el selector de carpetas y devuelve la elegida (sin guardarla como predeterminada).
+#[tauri::command]
+fn cancel_job(job_id: Uuid, state: tauri::State<'_, DesktopState>) -> bool {
+    state.manager.cancel(job_id)
+}
+
 #[tauri::command]
 fn pick_folder() -> Option<String> {
     rfd::FileDialog::new()
@@ -165,8 +176,34 @@ fn pick_download_dir() -> Result<Option<String>, String> {
             let saved = nexora_core::settings::set_download_dir(folder)?;
             Ok(Some(saved.to_string_lossy().to_string()))
         }
-        None => Ok(None), // el usuario canceló
+        None => Ok(None),
     }
+}
+
+#[tauri::command]
+fn get_cookies_browser() -> Option<String> {
+    nexora_core::settings::cookies_browser()
+}
+
+#[tauri::command]
+fn set_cookies_browser(browser: Option<String>) -> Result<Option<String>, String> {
+    nexora_core::settings::set_cookies_browser(browser)
+}
+
+#[tauri::command]
+fn get_tools_status() -> ToolsReport {
+    inspect_tools_status()
+}
+
+#[tauri::command]
+async fn install_missing_tools(
+    app: AppHandle,
+    winget_ids: Vec<String>,
+) -> Result<ToolsReport, String> {
+    install_tools_with_winget(winget_ids, |ev| {
+        let _ = app.emit("nexora:winget-progress", &ev);
+    })
+    .await
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -177,6 +214,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(DesktopState { manager })
         .setup(move |app| {
+            let _ = inspect_tools_status();
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 while let Ok(event) = rx.recv().await {
@@ -194,9 +232,14 @@ pub fn run() {
             enqueue_mp3,
             enqueue_gif,
             enqueue_download,
+            cancel_job,
             get_download_dir,
             pick_download_dir,
             pick_folder,
+            get_cookies_browser,
+            set_cookies_browser,
+            get_tools_status,
+            install_missing_tools,
         ])
         .run(tauri::generate_context!())
         .expect("Error ejecutando Nexora Desktop");

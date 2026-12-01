@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 pub struct Settings {
     /// Carpeta base donde se guardan las descargas (dentro se crean `mp3/` y `mp4/`).
     pub download_dir: Option<PathBuf>,
+    /// Navegador para `--cookies-from-browser` (ej. `"firefox"`, `"chrome"`, o `None`).
+    pub cookies_browser: Option<String>,
 }
 
 /// Ruta del archivo `settings.json`.
@@ -80,4 +82,22 @@ pub fn reset_download_dir() -> Result<PathBuf, String> {
     settings.download_dir = None;
     save(&settings)?;
     Ok(default_download_dir())
+}
+
+pub fn cookies_browser() -> Option<String> {
+    load()
+        .cookies_browser
+        .map(|s| s.trim().to_lowercase())
+        .filter(|s| !s.is_empty())
+}
+
+pub fn set_cookies_browser(browser: Option<String>) -> Result<Option<String>, String> {
+    let normalized = browser
+        .map(|s| s.trim().to_lowercase())
+        .filter(|s| !s.is_empty() && s != "none");
+
+    let mut settings = load();
+    settings.cookies_browser = normalized.clone();
+    save(&settings)?;
+    Ok(normalized)
 }

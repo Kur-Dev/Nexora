@@ -49,7 +49,7 @@ enum Commands {
         bitrate: u16,
     },
 
-    /// Convert one or more video files to GIF (optional trim)
+    /// Convert one or more video files to GIF (optional trim, dimensions and FPS)
     Gif {
         #[arg(required = true)]
         inputs: Vec<PathBuf>,
@@ -102,11 +102,7 @@ enum MainMenuOutcome {
 /// - Con carpeta elegida: el archivo va directo ahí.
 /// - Sin carpeta elegida: `<carpeta de descargas>/<mp3|gif>/`
 ///   (la misma carpeta base que usan las descargas).
-fn convert_output_path(
-    input: &PathBuf,
-    sub_folder: &str,
-    custom_dir: &Option<PathBuf>,
-) -> PathBuf {
+fn convert_output_path(input: &PathBuf, sub_folder: &str, custom_dir: &Option<PathBuf>) -> PathBuf {
     let dir = match custom_dir {
         Some(dir) => dir.clone(),
         None => nexora_core::settings::download_dir().join(sub_folder),
@@ -733,8 +729,9 @@ async fn interactive_menu(
                     ConversionKind::Mp4ToGif {
                         input,
                         output,
-                        fps,
-                        width,
+                        fps: Some(fps),
+                        width: Some(width),
+                        height: None,
                         start_sec,
                         duration_sec,
                     }
@@ -872,6 +869,13 @@ async fn run_batch(manager: &JobManager, jobs: Vec<ConversionKind>, is_es_ar: bo
                     }
                     finished_jobs += 1;
                 }
+                JobEvent::Cancelled { job_id } => {
+                    if let Some(pb) = bars.get(&job_id) {
+                        let cancel_lbl = if is_es_ar { "Cancelado" } else { "Cancelled" };
+                        pb.abandon_with_message(format!("{}", style(cancel_lbl).yellow().bold()));
+                    }
+                    finished_jobs += 1;
+                }
                 JobEvent::Failed { job_id, error } => {
                     if let Some(pb) = bars.get(&job_id) {
                         pb.abandon_with_message(format!(
@@ -941,8 +945,9 @@ async fn main() {
                         ConversionKind::Mp4ToGif {
                             input,
                             output: out,
-                            fps,
-                            width,
+                            fps: Some(fps),
+                            width: Some(width),
+                            height: None,
                             start_sec: start,
                             duration_sec: duration,
                         }
@@ -1008,11 +1013,15 @@ async fn main() {
                     output_dir,
                     mp3,
                 } => {
-                    let output_dir =
-                        output_dir.unwrap_or_else(nexora_core::settings::download_dir);
+                    let output_dir = output_dir.unwrap_or_else(nexora_core::settings::download_dir);
                     println!(
                         "{} {}",
-                        style(if is_es_ar { "Guardando en:" } else { "Saving to:" }).magenta(),
+                        style(if is_es_ar {
+                            "Guardando en:"
+                        } else {
+                            "Saving to:"
+                        })
+                        .magenta(),
                         style(output_dir.display()).white()
                     );
 
