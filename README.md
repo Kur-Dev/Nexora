@@ -6,7 +6,23 @@ Nexora is a Rust workspace with three crates: a shared core, a command-line tool
 
 > Early-stage project (v0.1.0). Feedback and issues are welcome.
 
-<!-- TODO: add screenshots here, e.g. docs/cli.png and docs/desktop.png -->
+## Download
+
+[![Download latest release](https://img.shields.io/badge/Download-latest%20release-blue?style=for-the-badge)](https://github.com/Kur-Dev/Nexora/releases/latest)
+
+Pre-built Windows binaries are available on the [Releases page](https://github.com/Kur-Dev/Nexora/releases/latest):
+
+| File | What it is |
+|---|---|
+| `Nexora-CLI-Windows-x64.zip` | Command-line tool |
+| `Nexora-Desktop-Windows-x64.zip` | Desktop app |
+
+Unzip and run. You still need [`yt-dlp` and `ffmpeg`](#requirements) installed and in your `PATH`. On other systems, [build from source](#build).
+
+**Before you run it, keep in mind:**
+
+- **Windows SmartScreen may warn you.** You might see *"Windows protected your PC"* because the `.exe` files are not code-signed. This is normal for small open-source projects. Click **More info → Run anyway** to open the app.
+- **The desktop app needs WebView2.** It comes preinstalled on Windows 11, but some Windows 10 systems need to install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) manually.
 
 ## Features
 
@@ -24,7 +40,7 @@ Nexora is a Rust workspace with three crates: a shared core, a command-line tool
 
 | Requirement | Notes |
 |---|---|
-| [Rust](https://rustup.rs) 1.85 or newer | The workspace uses Rust edition 2024. |
+| [Rust](https://rustup.rs) 1.85 or newer | Only needed to build from source. The workspace uses Rust edition 2024. |
 | [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | Must be available in your `PATH`. |
 | [`ffmpeg`](https://ffmpeg.org) (includes `ffprobe`) | Must be available in your `PATH`. |
 | Tauri prerequisites | Desktop app only. See the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS (e.g. WebView2 and the MSVC build tools on Windows). |
@@ -195,6 +211,8 @@ Nexora/
 
 ## Troubleshooting
 
+- **"Windows protected your PC" (SmartScreen)** — the executables are not signed. Click *More info → Run anyway*.
+- **The desktop app doesn't open or shows a blank window** — install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (already included in Windows 11, but missing on some Windows 10 setups).
 - **Downloads or conversions fail immediately** — check that `yt-dlp`, `ffmpeg` and `ffprobe` run from a terminal (`yt-dlp --version`, `ffmpeg -version`). If they don't, they are not in your `PATH`.
 - **A site stopped working** — update `yt-dlp` (e.g. `winget upgrade yt-dlp.yt-dlp` or `yt-dlp -U`); sites change often.
 - **The desktop UI looks outdated after pulling changes** — rebuild the app; the UI is embedded at compile time.
@@ -208,4 +226,6 @@ Nexora is a tool for downloading and converting media you have the right to use.
 
 Issues and pull requests are welcome. Before opening a PR, please make sure the workspace builds with `cargo build` and is formatted with `cargo fmt`.
 
-<!-- TODO: add a LICENSE file to the repository and a "License" section here. -->
+## License
+
+Released under the [MIT License](LICENSE).
