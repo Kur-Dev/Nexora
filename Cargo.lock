@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "Nexora-CLI"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "console",
@@ -18,7 +18,7 @@ dependencies = [
 
 [[package]]
 name = "Nexora-Desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nexora-core",
  "rfd",
@@ -2348,7 +2348,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nexora-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dirs 5.0.1",
  "regex",
