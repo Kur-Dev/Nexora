@@ -16,8 +16,9 @@ Pre-built Windows binaries are available on the [Releases page](https://github.c
 |---|---|
 | `Nexora-CLI-Windows-x64.zip` | Command-line tool |
 | `Nexora-Desktop-Windows-x64.zip` | Desktop app |
+| `Nexora-Tools-Windows-x64.zip` | Portable tools bundle: `yt-dlp`, `ffmpeg`, `ffprobe` and `deno` |
 
-Unzip and run. Nexora resolves external tools (`yt-dlp`, `ffmpeg`, `ffprobe` and `deno`) from `PATH`, its `tools/` folder, the executable directory, and supported package/tool locations. On Windows, the desktop app can install missing tools through `winget`. Detected tool directories are made available to the running process so the tools can be launched without manually changing your system `PATH`.
+Unzip the CLI or Desktop archive and run the executable. The tools bundle is optional: extract its contents into a `tools/` folder beside the Nexora executable, or place the tool executables beside it. Nexora resolves `yt-dlp`, `ffmpeg`, `ffprobe` and `deno` from `PATH`, its `tools/` folder, the executable directory, and supported Windows package/tool locations. On Windows, the desktop app can also install missing tools through `winget`. Detected tool directories are made available to the running process so child processes can find the tools without manually changing the system-wide `PATH`.
 
 On other systems, [build from source](#build).
 
@@ -95,6 +96,22 @@ cargo run -p Nexora-Desktop
 ```
 
 > The desktop UI (`frontend/dist/index.html`) is embedded in the executable at compile time. If you change it, rebuild the app.
+
+### Create the Windows release archives
+
+The repository includes `scripts/build-release.ps1` to build and package the Windows x64 release archives. Run it from PowerShell on a Windows machine with the Rust toolchain installed:
+
+```powershell
+.\scripts\build-release.ps1
+```
+
+The script closes Nexora/build processes that could lock `target/`, runs `cargo clean` by default, builds the CLI and Desktop in release mode, collects or downloads the external tools, and writes the ZIP archives to `dist_zips/`. Use `-SkipClean` to skip `cargo clean` when appropriate:
+
+```powershell
+.\scripts\build-release.ps1 -SkipClean
+```
+
+The script may download current upstream versions of `yt-dlp`, Deno and FFmpeg when they are not found locally. Review the generated archives before attaching them to a GitHub Release. The `dist_zips/` directory and ZIP files are ignored by Git and should be uploaded as release assets, not committed to the repository.
 
 ## Usage
 
