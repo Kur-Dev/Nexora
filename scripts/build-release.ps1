@@ -1,6 +1,8 @@
 ﻿[CmdletBinding()]
 param(
-    [switch]$SkipClean
+    [switch]$SkipClean,
+    [switch]$SkipInstaller,
+    [string]$Version = "1.0.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,20 +17,44 @@ $dlDir          = Join-Path $env:TEMP "nexora_tools_downloads"
 
 Set-Location $root
 
-Write-Host "[1/5] Cerrando procesos que puedan bloquear target..." -ForegroundColor Cyan
+Write-Host "[1/6] Cerrando procesos que puedan bloquear target..." -ForegroundColor Cyan
 Stop-Process -Name "Nexora-Desktop", "Nexora-CLI", "cargo", "rustc", "rust-analyzer" -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 400
 
 if (-not $SkipClean) {
-    Write-Host "[2/5] Limpiando target..." -ForegroundColor Cyan
+    Write-Host "[2/6] Limpiando target..." -ForegroundColor Cyan
     cargo clean
 } else {
-    Write-Host "[2/5] Omitiendo cargo clean (-SkipClean)." -ForegroundColor Yellow
+    Write-Host "[2/6] Omitiendo cargo clean (-SkipClean)." -ForegroundColor Yellow
 }
 
-Write-Host "[3/5] Compilando Nexora-CLI y Nexora-Desktop en --release..." -ForegroundColor Cyan
+Write-Host "[3/6] Compilando Nexora-CLI y Nexora-Desktop (v$Version) en --release..." -ForegroundColor Cyan
 cargo build --release -p Nexora-CLI
-cargo build --release -p Nexora-Desktop
+
+$hasTauriCli = $false
+if (-not $SkipInstaller) {
+    try {
+        $null = & cargo tauri --version 2>$null
+        if ($LASTEXITCODE -eq 0) { $hasTauriCli = $true }
+    } catch {
+        $hasTauriCli = $false
+    }
+}
+
+if ($hasTauriCli) {
+    Write-Host "  -> Generando binario e instaladores (.msi / .exe NSIS) con cargo tauri build..." -ForegroundColor Cyan
+    Push-Location (Join-Path $root "crates\nexora-desktop")
+    try {
+        cargo tauri build
+    } finally {
+        Pop-Location
+    }
+} else {
+    if (-not $SkipInstaller) {
+        Write-Warning "cargo-tauri no esta instalado; compilando solo el ejecutable. Para generar el .msi ejecuta: cargo install tauri-cli --version '^2'"
+    }
+    cargo build --release -p Nexora-Desktop
+}
 
 $cliExe     = Join-Path $root "target\release\Nexora-CLI.exe"
 $desktopExe = Join-Path $root "target\release\Nexora-Desktop.exe"
@@ -36,7 +62,7 @@ $desktopExe = Join-Path $root "target\release\Nexora-Desktop.exe"
 if (-not (Test-Path $cliExe))     { throw "No se encontro $cliExe" }
 if (-not (Test-Path $desktopExe)) { throw "No se encontro $desktopExe" }
 
-Write-Host "[4/5] Preparando carpetas temporales y recolectando herramientas..." -ForegroundColor Cyan
+Write-Host "[4/6] Preparando carpetas temporales y recolectando herramientas..." -ForegroundColor Cyan
 foreach ($d in @($stagingTools, $stagingDesktop, $stagingCli, $dlDir)) {
     if ($d -and (Test-Path $d)) { Remove-Item $d -Recurse -Force }
     New-Item -ItemType Directory -Path $d -Force | Out-Null
@@ -113,7 +139,7 @@ foreach ($exe in $bins) {
     }
 }
 
-Write-Host "[5/5] Generando los 3 ZIPs en dist_zips..." -ForegroundColor Cyan
+Write-Host "[5/6] Generando ZIPs y copiando instaladores en dist_zips..." -ForegroundColor Cyan
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 
@@ -130,11 +156,26 @@ if ($toolFiles.Count -gt 0) {
     Write-Warning "No se encontraron ni descargaron herramientas para generar Nexora-Tools-Windows-x64.zip."
 }
 
+$msiDir  = Join-Path $root "target\release\bundle\msi"
+$nsisDir = Join-Path $root "target\release\bundle\nsis"
+
+if (Test-Path $msiDir) {
+    Get-ChildItem -Path $msiDir -Filter "*.msi" -File | ForEach-Object {
+        Copy-Item -Path $_.FullName -Destination $dist -Force
+    }
+}
+if (Test-Path $nsisDir) {
+    Get-ChildItem -Path $nsisDir -Filter "*.exe" -File | ForEach-Object {
+        Copy-Item -Path $_.FullName -Destination $dist -Force
+    }
+}
+
+Write-Host "[6/6] Limpiando temporales..." -ForegroundColor Cyan
 foreach ($d in @($stagingTools, $stagingDesktop, $stagingCli, $dlDir)) {
     if ($d -and (Test-Path $d)) {
         Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
-Write-Host "Listo. Archivos en dist_zips:" -ForegroundColor Green
+Write-Host "Listo (v$Version). Archivos generados en dist_zips:" -ForegroundColor Green
 Get-ChildItem -Path $dist | Select-Object Name, Length, LastWriteTime

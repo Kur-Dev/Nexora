@@ -1,29 +1,69 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nexora Desktop</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        /** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'ground': '#0a0a0a',
+                        'surface': '#141414',
+                        'surface-elevated': '#1c1c1c',
+                        'border': '#262626',
+                        'border-strong': '#363636',
+                        'accent': '#8b5cf6',
+                        'accent-hover': '#7c3aed',
+                        'accent-muted': '#5b21b6',
+                        'on-surface': '#fafafa',
+                        'muted': '#a3a3a3',
+                        'success': '#22c55e',
+                        'warning': '#f59e0b',
+                        'error': '#ef4444',
+                        'primary': '#8b5cf6',
+                        'on-primary': '#ffffff'
+                    },
+                    fontFamily: {
+                        headline: ['Alata', 'system-ui', 'sans-serif'],
+                        title: ['Alata', 'system-ui', 'sans-serif'],
+                        body: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+                        label: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"Red Hat Mono"', 'ui-monospace', 'monospace']
+                    },
+                    fontSize: {
+                        'headline-lg': ['1.5rem', { lineHeight: '1.2', fontWeight: '600' }],
+                        'headline-md': ['1.125rem', { lineHeight: '1.3', fontWeight: '600' }],
+                        'title-sm': ['0.875rem', { lineHeight: '1.4', fontWeight: '600' }],
+                        'body-md': ['0.875rem', { lineHeight: '1.5', fontWeight: '400' }],
+                        'label-lg': ['0.8125rem', { lineHeight: '1.35', fontWeight: '500' }],
+                        'label-sm': ['0.75rem', { lineHeight: '1.35', fontWeight: '500' }],
+                        'mono-sm': ['0.75rem', { lineHeight: '1.4', fontWeight: '400' }]
+                    },
+                    spacing: {
+                        'page-margin': '2rem',
+                        'gutter-xs': '0.25rem',
+                        'gutter-sm': '0.5rem',
+                        'gutter-md': '1rem',
+                        'gutter-lg': '1.5rem'
+                    }
+                }
+            }
+        };
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono&display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet">
     <style>
-        :root {
-            --bg: #0a0a0a;
-            --surface: #141414;
-            --surface-2: #1c1c1c;
-            --border: #262626;
-            --accent: #8B5CF6;
-            --accent-hover: #7C3AED;
-            --text: #f5f5f5;
-            --muted: #a3a3a3;
-            --ok: #22c55e;
-            --err: #ef4444;
-            --warn: #f59e0b;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
         html,
         body {
             scrollbar-width: thin;
@@ -52,1532 +92,423 @@
             background: rgba(255, 255, 255, 0.24);
         }
 
-        body {
-            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 24px;
-        }
-
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .dot {
+        .nexora-dot-glow {
             width: 10px;
             height: 10px;
-            border-radius: 999px;
-            background: var(--accent);
-            box-shadow: 0 0 12px var(--accent);
+            border-radius: 9999px;
+            background: #8B5CF6;
+            box-shadow: 0 0 12px #8B5CF6, 0 0 22px rgba(139, 92, 246, 0.45);
+            animation: nexoraDotPulse 2.2s ease-in-out infinite;
         }
 
-        .lang-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        @keyframes nexoraDotPulse {
 
-        .lang-box select {
-            width: auto;
-            min-width: 220px;
-            padding: 7px 11px;
-            font-size: 13px;
-        }
+            0%,
+            100% {
+                box-shadow: 0 0 10px #8B5CF6, 0 0 18px rgba(139, 92, 246, 0.4);
+                transform: scale(1);
+            }
 
-        .tools-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            background: rgba(245, 158, 11, 0.08);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .tools-banner.visible {
-            display: flex;
-        }
-
-        .tools-banner-text {
-            font-size: 13px;
-            color: var(--text);
-            line-height: 1.45;
-        }
-
-        .tools-banner-sub {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            align-items: stretch;
-        }
-
-        @media (max-width: 780px) {
-            .grid {
-                grid-template-columns: 1fr;
+            50% {
+                box-shadow: 0 0 14px #8B5CF6, 0 0 26px rgba(139, 92, 246, 0.65);
+                transform: scale(1.12);
             }
         }
 
-        .card {
-            background: var(--surface);
-            border-radius: 12px;
-            padding: 18px;
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            transition: border-color 0.15s ease, background 0.15s ease;
+        #clearModal {
+            transition: opacity 180ms ease-out;
         }
 
-        .card.drag-over {
-            border-color: var(--accent);
-            background: rgba(139, 92, 246, 0.06);
+        #clearModal .clear-modal-card {
+            transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out;
         }
 
-        input[type="text"].drag-over {
-            border-color: var(--accent);
-            background: rgba(139, 92, 246, 0.08);
-        }
-
-        h3 {
-            margin: 0 0 8px 0;
-            font-size: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 10px;
-        }
-
-        input[type="text"],
-        input[type="number"],
-        select {
-            padding: 9px 11px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            width: 100%;
-            outline: none;
-            transition: border-color 0.15s ease, opacity 0.15s ease;
-        }
-
-        input[type="text"]:focus,
-        input[type="number"]:focus,
-        select:focus {
-            border-color: var(--accent);
-        }
-
-        input.invalid {
-            border-color: var(--err);
-        }
-
-        input:disabled,
-        select:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .row {
-            display: flex;
-            gap: 8px;
-            margin-top: 5px;
-            align-items: center;
-        }
-
-        .drop-hint {
-            margin-top: 6px;
-            font-size: 11.5px;
-            color: var(--muted);
-        }
-
-        .gif-options-panel {
-            display: none;
-            margin-top: 10px;
-            padding: 12px;
-            border-radius: 10px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-        }
-
-        .gif-options-panel.visible {
-            display: block;
-        }
-
-        .gif-grid-3 {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-        }
-
-        .gif-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 6px;
-        }
-
-        @media (max-width: 560px) {
-
-            .gif-grid-3,
-            .gif-grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .gif-options-panel label {
-            margin-top: 0;
-            margin-bottom: 4px;
-        }
-
-        .field-hint {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 4px;
-            line-height: 1.35;
-        }
-
-        .gif-notice {
-            margin-top: 10px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            line-height: 1.4;
-            display: none;
-        }
-
-        .gif-notice.info {
-            display: block;
-            background: rgba(139, 92, 246, 0.1);
-            border: 1px solid rgba(139, 92, 246, 0.35);
-            color: #ddd6fe;
-        }
-
-        .gif-notice.warn {
-            display: block;
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            color: #fde68a;
-        }
-
-        .gif-notice.error {
-            display: block;
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.45);
-            color: #fca5a5;
-        }
-
-        .check-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 10px;
-            font-size: 13px;
-            color: var(--text);
-        }
-
-        .check-row input {
-            accent-color: var(--accent);
-            width: 16px;
-            height: 16px;
-            margin: 0;
-            flex-shrink: 0;
-        }
-
-        .cookie-note {
-            margin-top: 8px;
-            padding: 9px 11px;
-            border-radius: 8px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            font-size: 11.5px;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-
-        .card-spacer {
-            flex: 1;
-            min-height: 14px;
-        }
-
-        button.primary-action {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: auto;
-            transition: background 0.15s ease;
-        }
-
-        button.primary-action:hover {
-            background: var(--accent-hover);
-        }
-
-        button.secondary {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--text);
-            border-radius: 8px;
-            padding: 9px 12px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: border-color 0.15s ease;
-        }
-
-        button.secondary:hover {
-            border-color: var(--accent);
-        }
-
-        button.secondary:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 22px 0 10px 0;
-            gap: 12px;
-        }
-
-        .section-title {
-            margin: 0;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: none;
-            letter-spacing: 0.02em;
-        }
-
-        button.clear-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            cursor: pointer;
-            font-weight: 600;
-            padding: 5px 12px;
-            font-size: 12px;
-            border-radius: 7px;
-            transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-        }
-
-        button.clear-btn:hover {
-            color: var(--text);
-            border-color: var(--accent);
-            background: var(--surface-2);
-        }
-
-        #jobsList {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .job-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 14px;
-        }
-
-        .job-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-            margin-bottom: 8px;
-            gap: 12px;
-        }
-
-        .job-title {
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .badge-q {
+        .material-symbols-outlined {
             display: inline-block;
-            margin-left: 8px;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            background: rgba(139, 92, 246, 0.18);
-            color: #c4b5fd;
-            border: 1px solid rgba(139, 92, 246, 0.45);
-        }
-
-        .job-meta-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .job-meta {
-            color: var(--muted);
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        button.cancel-job-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-        }
-
-        button.cancel-job-btn:hover {
-            color: #fff;
-            border-color: var(--err);
-            background: rgba(239, 68, 68, 0.16);
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 10px;
-            background: var(--surface-2);
-            border-radius: 999px;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
             overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--accent);
-            transition: width 0.2s ease;
-        }
-
-        .progress-fill.done {
-            background: var(--ok);
-        }
-
-        .progress-fill.error,
-        .progress-fill.cancelled {
-            background: var(--err);
-        }
-
-        #log {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 12px;
-            border-radius: 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 12px;
-            color: var(--muted);
-            max-height: 200px;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
-            white-space: pre-wrap;
-        }
-
-        #log::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        #log::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        #log::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-        }
-
-        #log::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.24);
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.72);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 999;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 410px;
-            background: var(--surface);
-            border: 1px solid rgba(139, 92, 246, 0.35);
-            border-radius: 14px;
-            padding: 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-        }
-
-        .modal-title {
-            margin: 0 0 8px 0;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .modal-desc {
-            margin: 0 0 18px 0;
-            font-size: 13px;
-            color: var(--muted);
-            line-height: 1.5;
-            white-space: pre-line;
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        button.modal-cancel {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--text);
-            border-radius: 8px;
-            padding: 8px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: border-color 0.15s ease;
-        }
-
-        button.modal-cancel:hover {
-            border-color: #404040;
-        }
-
-        button.modal-confirm {
-            background: var(--accent);
-            border: none;
-            color: #fff;
-            border-radius: 8px;
-            padding: 8px 16px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-
-        button.modal-confirm:hover {
-            background: var(--accent-hover);
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
         }
     </style>
 </head>
 
-<body>
-    <header>
-        <h1><span class="dot"></span>Nexora Desktop</h1>
-        <div class="lang-box">
-            <select id="langSelect" aria-label="Language" onchange="applyLanguage(this.value)">
-                <option value="en">English (en)</option>
-                <option value="es-AR">Español (Argentina) (es-AR)</option>
-                <option value="es">Español (es)</option>
-                <option value="pt-BR">Português (Brasil) (pt-BR)</option>
-                <option value="ru">Русский (ru)</option>
-                <option value="zh-CN">中文 (简体) (zh-CN)</option>
-                <option value="fr">Français (fr)</option>
-                <option value="de">Deutsch (de)</option>
-                <option value="ja">日本語 (ja)</option>
-                <option value="ko">한국어 (ko)</option>
-            </select>
-        </div>
-    </header>
+<body
+    class="bg-ground text-on-surface font-body antialiased selection:bg-accent/30 selection:text-on-surface overflow-x-hidden">
+    <div
+        class="min-h-screen flex flex-col w-full px-4 sm:px-page-margin py-gutter-sm sm:py-gutter-md gap-gutter-sm sm:gap-gutter-md">
 
-    <div id="toolsBanner" class="tools-banner">
-        <div>
-            <div id="toolsBannerTitle" class="tools-banner-text"></div>
-            <div id="toolsBannerSub" class="tools-banner-sub"></div>
-        </div>
-        <button class="secondary" type="button" id="installWingetBtn" onclick="installMissingWithWinget()"></button>
-    </div>
-
-    <div class="grid">
-        <div class="card" id="convertCard">
-            <h3 id="convertCardTitle">Convert File (MP3 / GIF)</h3>
-            <label id="filePathLabel">File path</label>
-            <div class="row">
-                <input id="convInput" type="text" placeholder="C:\...\video.webm" oninput="probeSelectedMedia()" />
-                <button class="secondary" type="button" id="browseBtn" onclick="browseFile()">📁 Browse</button>
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-3 border-b border-border">
+            <div class="flex items-center gap-gutter-sm">
+                <span class="nexora-dot-glow"></span>
+                <h1 class="font-headline text-headline-lg text-on-surface tracking-tight">Nexora Desktop</h1>
             </div>
-            <div class="drop-hint" id="dropHintText">Drag &amp; drop a file here or click Browse.</div>
 
-            <label id="formatLabel">Format</label>
-            <select id="convFmt" onchange="toggleGifPanel()">
-                <option value="mp3" id="optMp3">MP3 (.../mp3 folder)</option>
-                <option value="gif" id="optGif">GIF (.../gif folder)</option>
-            </select>
+            <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-muted" aria-hidden="true">language</span>
+                <label class="sr-only" for="langSelect">Language</label>
+                <select id="langSelect" onchange="applyLanguage(this.value)"
+                    class="px-3 py-1.5 rounded bg-surface border border-border text-label-sm font-label text-on-surface focus:border-accent focus:ring-0 transition-colors duration-state-change">
+                    <option value="en" selected>English (en)</option>
+                    <option value="es-AR">Español (Argentina) (es-AR)</option>
+                    <option value="de">Deutsch (de)</option>
+                    <option value="ja">日本語 (ja)</option>
+                    <option value="fr">Français (fr)</option>
+                    <option value="zh-CN">中文 (简体) (zh-CN)</option>
+                    <option value="zh-TW">中文 (繁體) (zh-TW)</option>
+                    <option value="pt-BR">Português (Brasil) (pt-BR)</option>
+                    <option value="ru">Русский (ru)</option>
+                </select>
+            </div>
+        </header>
 
-            <div id="gifOptionsPanel" class="gif-options-panel">
-                <div class="gif-grid-3">
-                    <div>
-                        <label id="gifWidthLabel">Width (px)</label>
-                        <input id="gifWidth" type="number" min="1" step="1" placeholder="Original"
-                            oninput="onGifDimensionInput('width')" />
+        <!-- Missing Tools Banner (Desktop winget) -->
+        <div id="toolsBanner"
+            class="hidden items-center justify-between gap-gutter-md bg-warning/10 border border-warning/40 rounded-md px-gutter-md py-3 flex-wrap">
+            <div>
+                <div id="toolsBannerTitle" class="font-title text-title-sm text-on-surface"></div>
+                <div id="toolsBannerSub" class="font-label text-label-sm text-muted mt-0.5"></div>
+            </div>
+            <button id="installWingetBtn" type="button" onclick="installMissingWithWinget()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-elevated hover:border-border-strong border border-border font-label text-label-sm text-on-surface transition-colors duration-state-change disabled:opacity-50"></button>
+        </div>
+
+        <!-- Primary 2-Column Workspace -->
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+
+            <!-- Left Card: Convert File -->
+            <article id="convertCard"
+                class="bg-surface border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md h-full transition-colors duration-state-change">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-[20px] text-accent"
+                            aria-hidden="true">movie_edit</span>
+                        <h2 id="convertCardTitle" class="font-headline text-headline-md text-on-surface">Convert File
+                            (MP3 / GIF)</h2>
                     </div>
-                    <div>
-                        <label id="gifHeightLabel">Height (px)</label>
-                        <input id="gifHeight" type="number" min="1" step="1" placeholder="Original"
-                            oninput="onGifDimensionInput('height')" />
+                </header>
+
+                <div class="flex-1 flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="convInput" id="filePathLabel" class="font-label text-label-sm text-muted">File
+                            path</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-sm">
+                            <input id="convInput" type="text" placeholder="C:\...\video.webm"
+                                oninput="probeSelectedMedia()"
+                                class="w-full sm:flex-1 min-w-0 px-3 py-2.5 rounded bg-ground border border-border font-mono text-mono-sm text-on-surface placeholder:text-muted/60 focus:border-accent focus:ring-0 transition-colors duration-state-change" />
+                            <button id="browseBtn" type="button" onclick="browseFile()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded bg-surface-elevated hover:border-border-strong border border-border text-on-surface shrink-0 transition-colors duration-state-change">
+                                <span class="material-symbols-outlined text-[16px] text-accent"
+                                    aria-hidden="true">folder_open</span>
+                                <span id="browseBtnText" class="font-label text-label-lg">Browse</span>
+                            </button>
+                        </div>
+                        <p id="dropHintText" class="font-label text-label-sm text-muted">Drag &amp; drop a file here or
+                            click Browse.</p>
                     </div>
-                    <div>
-                        <label id="gifFpsLabel">FPS (max 30)</label>
-                        <input id="gifFps" type="number" min="1" max="30" step="1" value="12" placeholder="Original"
-                            oninput="updateGifValidationAndEstimate()" />
+
+                    <div class="flex flex-col gap-1.5">
+                        <span id="formatLabel" class="font-label text-label-sm text-muted">Format</span>
+                        <div class="grid grid-cols-2 gap-gutter-xs p-1 bg-ground border border-border rounded">
+                            <button id="fmtMp3Btn" type="button" onclick="setFormat('mp3')"
+                                class="py-2 px-3 rounded-sm font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">music_note</span>
+                                <span>MP3</span>
+                            </button>
+                            <button id="fmtGifBtn" type="button" onclick="setFormat('gif')"
+                                class="py-2 px-3 rounded-sm bg-surface-elevated border border-border font-label text-label-lg text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px] text-accent"
+                                    aria-hidden="true">gif_box</span>
+                                <span>GIF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="gifPanel"
+                        class="bg-surface-elevated border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                            <label class="flex flex-col gap-1">
+                                <span id="gifWidthLabel" class="font-label text-label-sm text-muted">Width (px)</span>
+                                <input id="gifWidth" type="number" min="1" step="1" placeholder="Original"
+                                    oninput="updateGifEstimate()"
+                                    class="w-full px-2.5 py-2 rounded bg-ground border border-border text-body-md text-on-surface placeholder:text-muted/60 tabular-nums focus:border-accent focus:ring-0" />
+                            </label>
+                            <label class="flex flex-col gap-1">
+                                <span id="gifHeightLabel" class="font-label text-label-sm text-muted">Height (px)</span>
+                                <input id="gifHeight" type="number" min="1" step="1" placeholder="Original"
+                                    oninput="updateGifEstimate()"
+                                    class="w-full px-2.5 py-2 rounded bg-ground border border-border text-body-md text-on-surface placeholder:text-muted/60 tabular-nums focus:border-accent focus:ring-0" />
+                            </label>
+                            <label class="flex flex-col gap-1">
+                                <span id="gifFpsLabel" class="font-label text-label-sm text-muted">FPS (max 240)</span>
+                                <input id="gifFps" type="number" value="12" min="1" max="240" step="1"
+                                    oninput="updateGifEstimate()"
+                                    class="w-full px-2.5 py-2 rounded bg-ground border border-border text-body-md text-on-surface tabular-nums focus:border-accent focus:ring-0" />
+                            </label>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                            <p id="gifOptionalHint" class="font-label text-label-sm text-muted">Leave width, height, or
+                                FPS empty to keep original values.</p>
+                            <span id="detectedDurationLabel"
+                                class="font-mono text-mono-sm text-muted tabular-nums">Total duration: —</span>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input id="gifKeepAspect" type="checkbox" checked onchange="updateGifEstimate()"
+                                class="rounded-sm bg-ground border-border text-accent focus:ring-accent" />
+                            <span id="keepAspectLabel" class="font-label text-label-sm text-on-surface">Keep aspect
+                                ratio</span>
+                        </label>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                            <label class="flex flex-col gap-1">
+                                <span id="gifStartLabel" class="font-label text-label-sm text-muted">Start second (empty
+                                    = 0)</span>
+                                <input id="gifStartSec" type="number" value="0" min="0" step="0.1" placeholder="0"
+                                    oninput="updateGifEstimate()"
+                                    class="w-full px-2.5 py-2 rounded bg-ground border border-border text-body-md text-on-surface placeholder:text-muted/60 tabular-nums focus:border-accent focus:ring-0" />
+                            </label>
+                            <label class="flex flex-col gap-1">
+                                <span id="gifDurationLabel" class="font-label text-label-sm text-muted">Duration in sec
+                                    (empty = full)</span>
+                                <input id="gifDurationSec" type="number" min="0.1" step="0.1" placeholder="e.g. 6"
+                                    oninput="updateGifEstimate()"
+                                    class="w-full px-2.5 py-2 rounded bg-ground border border-border text-body-md text-on-surface placeholder:text-muted/60 tabular-nums focus:border-accent focus:ring-0" />
+                            </label>
+                        </div>
+
+                        <div class="rounded bg-accent/10 border border-accent/40 px-3 py-2">
+                            <p id="gifEstimateText" class="font-label text-label-sm text-on-surface tabular-nums">
+                                Estimated GIF: —</p>
+                        </div>
                     </div>
                 </div>
-                <div class="field-hint" id="gifOptionalHint">Leave width, height, or FPS empty to keep original values.
+
+                <footer>
+                    <button id="enqueueConvertBtn" type="button" onclick="startConvert()"
+                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary hover:bg-accent-hover text-on-primary transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+                        <span id="enqueueConvertBtnText" class="font-label text-label-lg">Enqueue Conversion</span>
+                    </button>
+                </footer>
+            </article>
+
+            <!-- Right Card: Download from URL -->
+            <article class="bg-surface border border-border rounded-md p-gutter-md flex flex-col gap-gutter-md h-full">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-[20px] text-accent"
+                            aria-hidden="true">cloud_download</span>
+                        <h2 id="downloadCardTitle" class="font-headline text-headline-md text-on-surface">Download from
+                            URL</h2>
+                    </div>
+                    <span
+                        class="font-label text-label-sm text-muted bg-surface-elevated border border-border px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">YT
+                        · X · IG</span>
+                </header>
+
+                <div class="flex-1 flex flex-col gap-gutter-md">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="dlUrl" id="urlLabel" class="font-label text-label-sm text-muted">URL (YouTube, X,
+                            Instagram...)</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-sm">
+                            <input id="dlUrl" type="text" placeholder="https://www.youtube.com/watch?v=..."
+                                oninput="syncPlaylistInputState()" onchange="syncPlaylistInputState()"
+                                class="w-full sm:flex-1 min-w-0 px-3 py-2.5 rounded bg-ground border border-border font-mono text-mono-sm text-on-surface placeholder:text-muted/60 focus:border-accent focus:ring-0 transition-colors duration-state-change" />
+                            <button id="qualitiesBtn" type="button" onclick="loadQualities()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded bg-surface-elevated hover:border-border-strong border border-border text-on-surface shrink-0 transition-colors duration-state-change disabled:opacity-45 disabled:cursor-not-allowed">
+                                <span class="material-symbols-outlined text-[16px] text-accent"
+                                    aria-hidden="true">hd</span>
+                                <span id="qualitiesBtnText" class="font-label text-label-lg">Qualities ≥ 480p</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <label class="flex flex-col gap-1.5">
+                        <span id="qualityLabel" class="font-label text-label-sm text-muted">Video quality (480p and
+                            above)</span>
+                        <select id="dlQuality"
+                            class="w-full px-3 py-2.5 rounded bg-ground border border-border text-body-md text-on-surface focus:border-accent focus:ring-0 transition-colors duration-state-change">
+                            <option value="" id="optAutoQuality" data-label="Auto (best available)" selected>Auto (best
+                                available)</option>
+                        </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1.5">
+                        <span id="playlistItemsLabel" class="font-label text-label-sm text-muted">Playlist / Mix item
+                            numbers (only for playlists/mixes, e.g. 1-4, 8)</span>
+                        <input id="dlPlaylistItems" type="text" placeholder="1, 3, 10 / 1-4, 8" disabled
+                            oninput="syncCheckboxesFromInput()"
+                            class="w-full px-3 py-2.5 rounded bg-ground border border-border text-body-md text-on-surface placeholder:text-muted/50 disabled:opacity-45 disabled:cursor-not-allowed focus:border-accent focus:ring-0" />
+                    </label>
+
+                    <div id="playlistPanel"
+                        class="hidden bg-surface-elevated border border-border rounded-md p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-gutter-sm">
+                            <span id="playlistSummaryText" class="font-label text-label-sm text-on-surface">Playlist
+                                tracks (0 / 0)</span>
+                            <button id="playlistToggleAllBtn" type="button" onclick="toggleAllPlaylistTracks()"
+                                class="px-2.5 py-1 rounded-sm bg-ground hover:border-border-strong border border-border font-label text-label-sm text-muted hover:text-on-surface transition-colors duration-state-change">Select
+                                all / None</button>
+                        </div>
+                        <div id="playlistTrackList" class="flex flex-col gap-1 max-h-36 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="cookiesBrowserSelect" id="cookiesBrowserLabel"
+                            class="font-label text-label-sm text-muted">Browser cookies (for age-restricted
+                            videos)</label>
+                        <select id="cookiesBrowserSelect" onchange="saveCookiesBrowser(this.value)"
+                            class="w-full px-3 py-2 rounded bg-ground border border-border text-body-md text-on-surface focus:border-accent focus:ring-0">
+                            <option value="none" id="optCookieNone">None</option>
+                            <option value="firefox" id="optCookieFirefox">Firefox (recommended)</option>
+                            <option value="chrome">Chrome</option>
+                            <option value="edge">Edge</option>
+                            <option value="brave">Brave</option>
+                            <option value="chromium">Chromium</option>
+                            <option value="opera">Opera</option>
+                            <option value="vivaldi">Vivaldi</option>
+                            <option value="whale">Whale</option>
+                            <option value="safari">Safari</option>
+                        </select>
+                        <p id="cookiesWarningText" class="font-label text-label-sm text-muted"></p>
+                    </div>
+
+                    <label
+                        class="bg-surface-elevated border border-border rounded-md p-3 flex items-center justify-between gap-gutter-sm cursor-pointer">
+                        <div class="flex items-center gap-gutter-sm">
+                            <span class="material-symbols-outlined text-[18px] text-accent"
+                                aria-hidden="true">music_note</span>
+                            <span id="dlMp3Label" class="font-title text-title-sm text-on-surface">Convert to MP3 on
+                                download</span>
+                        </div>
+                        <input id="dlMp3Checkbox" type="checkbox" onchange="toggleQualityState()"
+                            class="rounded-sm bg-ground border-border text-accent focus:ring-accent" />
+                    </label>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="dlDir" id="saveDirLabel" class="font-label text-label-sm text-muted">Save
+                            folder</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-sm">
+                            <input id="dlDir" type="text" readonly
+                                class="w-full sm:flex-1 min-w-0 px-3 py-2 rounded bg-ground border border-border font-mono text-mono-sm text-muted focus:ring-0" />
+                            <button id="changeDirBtn" type="button" onclick="changeDownloadDir()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-surface-elevated hover:border-border-strong border border-border text-on-surface shrink-0 transition-colors duration-state-change">
+                                <span class="material-symbols-outlined text-[16px] text-accent"
+                                    aria-hidden="true">drive_file_move</span>
+                                <span id="changeDirBtnText" class="font-label text-label-lg">Change</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <label class="check-row">
-                    <input type="checkbox" id="keepAspectCheck" checked onchange="onKeepAspectChange()" />
-                    <span id="keepAspectLabel">Keep aspect ratio</span>
-                </label>
+                <footer>
+                    <button id="enqueueDownloadBtn" type="button" onclick="startDownload()"
+                        class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary hover:bg-accent-hover text-on-primary transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                        <span id="enqueueDownloadBtnText" class="font-label text-label-lg">Enqueue Download</span>
+                    </button>
+                </footer>
+            </article>
+        </main>
 
-                <div class="gif-grid-2">
-                    <div>
-                        <label id="gifStartLabel">Start second (empty = 0)</label>
-                        <input id="gifStart" type="number" step="0.1" min="0" placeholder="e.g. 10"
-                            oninput="updateGifValidationAndEstimate()" />
-                    </div>
-                    <div>
-                        <label id="gifDurationLabel">Duration in sec (empty = full)</label>
-                        <input id="gifDuration" type="number" step="0.1" min="0.1" placeholder="e.g. 6"
-                            oninput="updateGifValidationAndEstimate()" />
-                    </div>
+        <!-- Task Progress Section -->
+        <section class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                    <h2 id="progressTitle" class="font-headline text-headline-md text-on-surface">Task progress</h2>
+                    <span id="taskCountBadge"
+                        class="font-mono text-mono-sm text-muted bg-surface border border-border px-2 py-0.5 rounded-full tabular-nums">0</span>
                 </div>
-
-                <div id="gifNotice" class="gif-notice"></div>
+                <button id="clearBtn" type="button" onclick="openClearModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface hover:border-border-strong border border-border font-label text-label-sm text-muted hover:text-on-surface transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete_sweep</span>
+                    <span id="clearBtnText">Clear</span>
+                </button>
             </div>
 
-            <div class="card-spacer"></div>
-            <button type="button" class="primary-action" id="enqueueConvertBtn" onclick="startConvert()">Enqueue
-                Conversion</button>
-        </div>
+            <div id="taskList" class="flex flex-col gap-gutter-sm"></div>
+        </section>
 
-        <div class="card">
-            <h3 id="downloadCardTitle">Download from URL</h3>
-            <label id="urlLabel">URL (YouTube, X, Instagram...)</label>
-            <div class="row">
-                <input id="dlUrl" type="text" placeholder="https://www.youtube.com/watch?v=..."
-                    oninput="handleUrlInputChange()" />
-                <button class="secondary" type="button" id="qualitiesBtn" onclick="loadQualities()">Qualities ≥
-                    480p</button>
+        <!-- Event Log -->
+        <section class="flex flex-col gap-gutter-sm mt-auto">
+            <h2 id="eventsTitle" class="font-headline text-headline-md text-on-surface">Event log</h2>
+            <div id="log"
+                class="bg-surface border border-border rounded-md p-3 font-mono text-mono-sm text-muted max-h-36 overflow-y-auto whitespace-pre-wrap">
             </div>
+        </section>
+    </div>
 
-            <label id="qualityLabel">Video quality (480p and above)</label>
-            <select id="dlQuality">
-                <option value="" data-label="Auto (best available)" id="optAutoQuality">Auto (best available)</option>
-            </select>
-
-            <label id="playlistItemsLabel">Playlist / Mix item numbers (only for playlists/mixes, e.g. 1, 3, 10)</label>
-            <input id="playlistItemsInput" type="text" placeholder="1, 3, 10" disabled />
-
-            <label id="cookiesBrowserLabel">Browser cookies (for age-restricted videos)</label>
-            <select id="cookiesBrowserSelect" onchange="saveCookiesBrowser(this.value)">
-                <option value="none" id="optCookieNone">None</option>
-                <option value="firefox" id="optCookieFirefox">Firefox (recommended)</option>
-                <option value="chrome">Chrome</option>
-                <option value="edge">Edge</option>
-                <option value="brave">Brave</option>
-                <option value="chromium">Chromium</option>
-                <option value="opera">Opera</option>
-                <option value="vivaldi">Vivaldi</option>
-                <option value="whale">Whale</option>
-                <option value="safari">Safari</option>
-            </select>
-            <div id="cookiesWarningText" class="cookie-note"></div>
-
-            <label class="check-row">
-                <input type="checkbox" id="dlMp3" onchange="toggleQualityState()" />
-                <span id="dlMp3Label">Convert to MP3 on download</span>
-            </label>
-
-            <label id="saveDirLabel">Save folder</label>
-            <div class="row">
-                <input id="dlDir" type="text" readonly />
-                <button class="secondary" type="button" id="changeDirBtn" onclick="changeDownloadDir()">📁
-                    Change</button>
+    <!-- Confirmation Modal -->
+    <div id="clearModal"
+        class="fixed inset-0 bg-ground/80 hidden opacity-0 items-center justify-center p-gutter-md z-50" role="dialog"
+        aria-modal="true" aria-labelledby="modalTitleText">
+        <div
+            class="clear-modal-card bg-surface border border-border-strong rounded-lg p-gutter-lg max-w-sm w-full flex flex-col gap-gutter-md opacity-0 scale-95">
+            <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="nexora-dot-glow"></span>
+                    <h3 id="modalTitleText" class="font-headline text-headline-md text-on-surface">Nexora Desktop</h3>
+                </div>
+                <button type="button" onclick="closeConfirmModal(false)" aria-label="Close"
+                    class="w-7 h-7 rounded bg-surface-elevated border border-border text-muted hover:text-on-surface inline-flex items-center justify-center transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
             </div>
-
-            <div class="card-spacer"></div>
-            <button type="button" class="primary-action" id="enqueueDownloadBtn" onclick="startDownload()">Enqueue
-                Download</button>
-        </div>
-    </div>
-
-    <div class="section-header">
-        <div class="section-title" id="progressTitle">Task progress</div>
-        <button class="clear-btn" type="button" id="clearBtn" onclick="openClearModal()">Clear</button>
-    </div>
-    <div id="jobsList"></div>
-
-    <div class="section-header">
-        <div class="section-title" id="eventsTitle">Event log</div>
-    </div>
-    <div id="log"></div>
-
-    <div id="clearModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitleText">
-        <div class="modal-card">
-            <h4 id="modalTitleText" class="modal-title"><span class="dot"></span>Nexora Desktop</h4>
-            <p id="modalDescText" class="modal-desc">Clear task progress and event log?</p>
-            <div class="modal-actions">
-                <button type="button" class="modal-cancel" id="modalCancelBtn">Cancel</button>
-                <button type="button" class="modal-confirm" id="modalConfirmBtn">Clear</button>
+            <p id="modalDescText" class="font-body text-body-md text-muted leading-relaxed whitespace-pre-line">Clear
+                task progress and event log?</p>
+            <div class="flex items-center justify-end gap-gutter-sm pt-1">
+                <button id="modalCancelBtn" type="button" onclick="closeConfirmModal(false)"
+                    class="px-4 py-2 rounded bg-surface-elevated hover:border-border-strong border border-border font-label text-label-lg text-on-surface transition-colors duration-state-change">Cancel</button>
+                <button id="modalConfirmBtn" type="button" onclick="closeConfirmModal(true)"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-accent-hover font-label text-label-lg text-on-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
+                    <span id="modalConfirmBtnText">Clear</span>
+                </button>
             </div>
         </div>
     </div>
+
+    <!-- Modular I18N dictionaries & event localizer -->
+    <script src="i18n/en.js"></script>
+    <script src="i18n/es-AR.js"></script>
+    <script src="i18n/de.js"></script>
+    <script src="i18n/ja.js"></script>
+    <script src="i18n/fr.js"></script>
+    <script src="i18n/zh-CN.js"></script>
+    <script src="i18n/zh-TW.js"></script>
+    <script src="i18n/pt-BR.js"></script>
+    <script src="i18n/ru.js"></script>
+    <script src="i18n/events.js"></script>
 
     <script>
-        const DEFAULT_GIF_FPS = 12;
-        const MAX_GIF_FPS = 30;
-        const FALLBACK_GIF_WIDTH = 480;
-
         const invoke = window.__TAURI__?.core?.invoke;
         const listen = window.__TAURI__?.event?.listen;
-        const logEl = document.getElementById("log");
-        const jobsListEl = document.getElementById("jobsList");
-        const jobElements = new Map();
-        const logEntries = [];
+        const { t, setLanguage, localizeEventPayload, translateStage } = window.NEXORA_I18N;
 
+        let currentFormat = "gif";
+        let qualitiesReqSeq = 0;
         let missingWingetIds = [];
         let installingWinget = false;
-        let detectedPlaylistForUrl = false;
         let mediaMeta = { width: null, height: null, duration: null };
+        let inspectedPlaylistEntries = [];
         let probeTimer = null;
         let pendingModalResolve = null;
 
-        const STAGE_KEY_MAP = {
-            "Generando GIF optimizado": "stageGeneratingGif",
-            "Generating optimized GIF": "stageGeneratingGif",
-            "Extrayendo audio MP3": "stageExtractingMp3",
-            "Extracting MP3 audio": "stageExtractingMp3"
-        };
-
-        const I18N = {
-            en: {
-                convertCardTitle: "Convert File (MP3 / GIF)",
-                filePathLabel: "File path",
-                browseBtn: "📁 Browse",
-                dropHintText: "Drag & drop a file here or click Browse.",
-                formatLabel: "Format",
-                optMp3: "MP3 (.../mp3 folder)",
-                optGif: "GIF (.../gif folder)",
-                gifWidthLabel: "Width (px)",
-                gifHeightLabel: "Height (px)",
-                gifFpsLabel: "FPS (max 30)",
-                gifOptionalHint: "Leave width, height, or FPS empty to keep original values.",
-                keepAspectLabel: "Keep aspect ratio",
-                gifStartLabel: "Start second (empty = 0)",
-                gifDurationLabel: "Duration in sec (empty = full)",
-                errPositiveDim: "Width and height must be positive numbers (> 0).",
-                errFpsRange: "FPS must be between 1 and 30 (or empty for original).",
-                errStartNegative: "Start second cannot be negative.",
-                errDurationPositive: "Duration must be greater than 0.",
-                estSummary: "Estimated GIF: ~{size} MB ({w}×{h} @ {fps} FPS, ~{dur}s).",
-                estUnknown: "Estimated GIF: ~{size} MB (@ {fps} FPS, full duration).",
-                warnLargeGif: "Warning: this GIF may be large (~{size} MB). Lower FPS, resolution, or duration for a lighter file.",
-                enqueueConvertBtn: "Enqueue Conversion",
-                downloadCardTitle: "Download from URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Qualities ≥ 480p",
-                qualityLabel: "Video quality (480p and above)",
-                autoQuality: "Auto (best available)",
-                playlistItemsLabel: "Playlist / Mix item numbers (only for playlists/mixes, e.g. 1, 3, 10)",
-                cookiesBrowserLabel: "Browser cookies (for age-restricted videos)",
-                optCookieNone: "None",
-                optCookieFirefox: "Firefox (recommended)",
-                cookiesWarningText: "Uses your logged-in session only for age-restricted videos. A secondary account is recommended; downloading may go against platform terms. Close Chromium browsers if their cookie database is locked.",
-                saveDirLabel: "Save folder",
-                changeDirBtn: "📁 Change",
-                dlMp3Label: "Convert to MP3 on download",
-                enqueueDownloadBtn: "Enqueue Download",
-                progressTitle: "Task progress",
-                eventsTitle: "Event log",
-                clearBtn: "Clear",
-                clearConfirm: "Clear task progress and event log?",
-                modalCancelBtn: "Cancel",
-                modalConfirmBtn: "Clear",
-                cancelBtn: "Cancel",
-                cancelled: "Cancelled",
-                logReady: "Ready.",
-                queued: "Queued",
-                preparingVideo: "Preparing video",
-                preparingMp3: "Preparing MP3",
-                downloading: "Downloading",
-                downloadingMp3: "Downloading MP3",
-                converting: "Converting",
-                completed: "Completed",
-                failed: "Error",
-                stageGeneratingGif: "Generating optimized GIF",
-                stageExtractingMp3: "Extracting MP3 audio",
-                logEnqueued: "Enqueued",
-                logEvent: "Event",
-                logError: "Error",
-                logQualitiesLoaded: "Qualities ≥ 480p loaded",
-                logNoQualities: "No formats ≥ 480p found; using automatic quality.",
-                missingToolsPrefix: "Missing tools:",
-                missingToolsHint: "You can install missing packages with winget or place their .exe files next to Nexora / in tools/.",
-                installWingetBtn: "Install with winget",
-                installingWingetBtn: "Installing...",
-                wingetConfirm: "Install missing tools using winget?",
-                wingetPkgInstalling: "[{idx}/{total}] Installing {pkg} with winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} installed.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} is already installed / up to date.",
-                wingetDone: "Missing tools ready."
-            },
-            "es-AR": {
-                convertCardTitle: "Convertir archivo (MP3 / GIF)",
-                filePathLabel: "Ruta del archivo",
-                browseBtn: "📁 Buscar",
-                dropHintText: "Arrastrá y soltá un archivo acá o usá Buscar.",
-                formatLabel: "Formato",
-                optMp3: "MP3 (carpeta .../mp3)",
-                optGif: "GIF (carpeta .../gif)",
-                gifWidthLabel: "Ancho (px)",
-                gifHeightLabel: "Alto (px)",
-                gifFpsLabel: "FPS (máx. 30)",
-                gifOptionalHint: "Dejá ancho, alto o FPS vacíos para conservar los valores originales.",
-                keepAspectLabel: "Mantener proporción",
-                gifStartLabel: "Desde qué segundo (vacío = 0)",
-                gifDurationLabel: "Duración en seg (vacío = todo)",
-                errPositiveDim: "El ancho y el alto deben ser números mayores a 0.",
-                errFpsRange: "Los FPS deben estar entre 1 y 30 (o vacíos para original).",
-                errStartNegative: "El segundo de inicio no puede ser negativo.",
-                errDurationPositive: "La duración debe ser mayor a 0.",
-                estSummary: "Estimación GIF: ~{size} MB ({w}×{h} a {fps} FPS, ~{dur}s).",
-                estUnknown: "Estimación GIF: ~{size} MB (a {fps} FPS, duración completa).",
-                warnLargeGif: "Aviso: el GIF puede quedar bastante pesado (~{size} MB). Bajá FPS, resolución o duración si querés menor tamaño.",
-                enqueueConvertBtn: "Agregar a la cola",
-                downloadCardTitle: "Descargar desde URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Calidades ≥ 480p",
-                qualityLabel: "Calidad de video (desde 480p en adelante)",
-                autoQuality: "Automática (mejor disponible)",
-                playlistItemsLabel: "Números de lista / Mix (solo listas/mixes, ej. 1, 3, 10)",
-                cookiesBrowserLabel: "Cookies del navegador (videos con restricción de edad)",
-                optCookieNone: "Ninguno",
-                optCookieFirefox: "Firefox (recomendado)",
-                cookiesWarningText: "Usa tu sesión iniciada solo para videos con edad restringida. Se recomienda cuenta secundaria; descargar puede ir contra los términos de uso. Cerrá navegadores Chromium si bloquean su base de datos de cookies.",
-                saveDirLabel: "Carpeta de destino",
-                changeDirBtn: "📁 Cambiar",
-                dlMp3Label: "Convertir a MP3 al descargar",
-                enqueueDownloadBtn: "Agregar a la cola",
-                progressTitle: "Progreso de tareas",
-                eventsTitle: "Registro de eventos",
-                clearBtn: "Limpiar",
-                clearConfirm: "¿Querés limpiar el progreso de tareas y el registro de eventos?",
-                modalCancelBtn: "Cancelar",
-                modalConfirmBtn: "Limpiar",
-                cancelBtn: "Cancelar",
-                cancelled: "Cancelado",
-                logReady: "Listo.",
-                queued: "Agregado a la cola",
-                preparingVideo: "Preparando video",
-                preparingMp3: "Preparando MP3",
-                downloading: "Descargando",
-                downloadingMp3: "Descargando MP3",
-                converting: "Convirtiendo",
-                completed: "Completado",
-                failed: "Error",
-                stageGeneratingGif: "Generando GIF optimizado",
-                stageExtractingMp3: "Extrayendo audio MP3",
-                logEnqueued: "Agregado a la cola",
-                logEvent: "Evento",
-                logError: "Error",
-                logQualitiesLoaded: "Calidades ≥ 480p cargadas",
-                logNoQualities: "No se encontraron formatos ≥ 480p; se usará calidad automática.",
-                missingToolsPrefix: "Faltan herramientas:",
-                missingToolsHint: "Podés instalar las que faltan con winget o poner sus .exe junto a Nexora / en tools/.",
-                installWingetBtn: "Instalar con winget",
-                installingWingetBtn: "Instalando...",
-                wingetConfirm: "¿Instalar las herramientas faltantes con winget?",
-                wingetPkgInstalling: "[{idx}/{total}] Instalando {pkg} con winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} instalado.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} ya está instalado o actualizado.",
-                wingetDone: "Herramientas faltantes listas."
-            },
-            es: {
-                convertCardTitle: "Convertir archivo (MP3 / GIF)",
-                filePathLabel: "Ruta del archivo",
-                browseBtn: "📁 Buscar",
-                dropHintText: "Arrastra y suelta un archivo aquí o pulsa Buscar.",
-                formatLabel: "Formato",
-                optMp3: "MP3 (carpeta .../mp3)",
-                optGif: "GIF (carpeta .../gif)",
-                gifWidthLabel: "Ancho (px)",
-                gifHeightLabel: "Alto (px)",
-                gifFpsLabel: "FPS (máx. 30)",
-                gifOptionalHint: "Deja ancho, alto o FPS vacíos para conservar los valores originales.",
-                keepAspectLabel: "Mantener proporción",
-                gifStartLabel: "Segundo de inicio (vacío = 0)",
-                gifDurationLabel: "Duración en seg (vacío = completo)",
-                errPositiveDim: "El ancho y el alto deben ser números positivos (> 0).",
-                errFpsRange: "Los FPS deben estar entre 1 y 30 (o vacíos para original).",
-                errStartNegative: "El segundo de inicio no puede ser negativo.",
-                errDurationPositive: "La duración debe ser mayor a 0.",
-                estSummary: "Estimación GIF: ~{size} MB ({w}×{h} a {fps} FPS, ~{dur}s).",
-                estUnknown: "Estimación GIF: ~{size} MB (a {fps} FPS, duración completa).",
-                warnLargeGif: "Aviso: el GIF resultante puede ser bastante pesado (~{size} MB). Reduce FPS, resolución o duración para un archivo más ligero.",
-                enqueueConvertBtn: "Añadir a la cola",
-                downloadCardTitle: "Descargar desde URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Calidades ≥ 480p",
-                qualityLabel: "Calidad de vídeo (desde 480p en adelante)",
-                autoQuality: "Automática (mejor disponible)",
-                playlistItemsLabel: "Números de lista / Mix (solo listas/mixes, ej. 1, 3, 10)",
-                cookiesBrowserLabel: "Cookies del navegador (vídeos con restricción de edad)",
-                optCookieNone: "Ninguno",
-                optCookieFirefox: "Firefox (recomendado)",
-                cookiesWarningText: "Utiliza tu sesión iniciada solo para vídeos con restricción de edad. Se recomienda una cuenta secundaria; descargar puede ir en contra de los términos del servicio. Cierra los navegadores Chromium si bloquean su base de datos de cookies.",
-                saveDirLabel: "Carpeta de destino",
-                changeDirBtn: "📁 Cambiar",
-                dlMp3Label: "Convertir a MP3 al descargar",
-                enqueueDownloadBtn: "Añadir a la cola",
-                progressTitle: "Progreso de tareas",
-                eventsTitle: "Registro de eventos",
-                clearBtn: "Limpiar",
-                clearConfirm: "¿Deseas limpiar el progreso de tareas y el registro de eventos?",
-                modalCancelBtn: "Cancelar",
-                modalConfirmBtn: "Limpiar",
-                cancelBtn: "Cancelar",
-                cancelled: "Cancelado",
-                logReady: "Listo.",
-                queued: "Añadido a la cola",
-                preparingVideo: "Preparando vídeo",
-                preparingMp3: "Preparando MP3",
-                downloading: "Descargando",
-                downloadingMp3: "Descargando MP3",
-                converting: "Convirtiendo",
-                completed: "Completado",
-                failed: "Error",
-                stageGeneratingGif: "Generando GIF optimizado",
-                stageExtractingMp3: "Extrayendo audio MP3",
-                logEnqueued: "Añadido a la cola",
-                logEvent: "Evento",
-                logError: "Error",
-                logQualitiesLoaded: "Calidades ≥ 480p cargadas",
-                logNoQualities: "No se encontraron formatos ≥ 480p; se usará calidad automática.",
-                missingToolsPrefix: "Faltan herramientas:",
-                missingToolsHint: "Puedes instalar las herramientas faltantes con winget o colocar sus .exe junto a Nexora / en tools/.",
-                installWingetBtn: "Instalar con winget",
-                installingWingetBtn: "Instalando...",
-                wingetConfirm: "¿Instalar las herramientas faltantes con winget?",
-                wingetPkgInstalling: "[{idx}/{total}] Instalando {pkg} con winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} instalado.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} ya está instalado o actualizado.",
-                wingetDone: "Herramientas faltantes listas."
-            },
-            "pt-BR": {
-                convertCardTitle: "Converter arquivo (MP3 / GIF)",
-                filePathLabel: "Caminho do arquivo",
-                browseBtn: "📁 Procurar",
-                dropHintText: "Arraste e solte um arquivo aqui ou clique em Procurar.",
-                formatLabel: "Formato",
-                optMp3: "MP3 (pasta .../mp3)",
-                optGif: "GIF (pasta .../gif)",
-                gifWidthLabel: "Largura (px)",
-                gifHeightLabel: "Altura (px)",
-                gifFpsLabel: "FPS (máx. 30)",
-                gifOptionalHint: "Deixe largura, altura ou FPS em branco para manter os valores originais.",
-                keepAspectLabel: "Manter proporção",
-                gifStartLabel: "Segundo inicial (vazio = 0)",
-                gifDurationLabel: "Duração em seg (vazio = completo)",
-                errPositiveDim: "Largura e altura devem ser números positivos (> 0).",
-                errFpsRange: "O FPS deve estar entre 1 e 30 (ou vazio para original).",
-                errStartNegative: "O segundo inicial não pode ser negativo.",
-                errDurationPositive: "A duração deve ser maior que 0.",
-                estSummary: "Estimativa do GIF: ~{size} MB ({w}×{h} a {fps} FPS, ~{dur}s).",
-                estUnknown: "Estimativa do GIF: ~{size} MB (a {fps} FPS, duração completa).",
-                warnLargeGif: "Aviso: o GIF pode ficar bem pesado (~{size} MB). Reduza FPS, resolução ou duração para um arquivo menor.",
-                enqueueConvertBtn: "Adicionar à fila",
-                downloadCardTitle: "Baixar da URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Qualidades ≥ 480p",
-                qualityLabel: "Qualidade do vídeo (480p ou superior)",
-                autoQuality: "Automática (melhor disponível)",
-                playlistItemsLabel: "Números da playlist / Mix (apenas playlists/mixes, ex.: 1, 3, 10)",
-                cookiesBrowserLabel: "Cookies do navegador (vídeos com restrição de idade)",
-                optCookieNone: "Nenhum",
-                optCookieFirefox: "Firefox (recomendado)",
-                cookiesWarningText: "Usa sua sessão conectada apenas para vídeos com restrição de idade. Recomenda-se uma conta secundária; baixar pode violar os termos da plataforma. Feche navegadores Chromium se o banco de cookies estiver bloqueado.",
-                saveDirLabel: "Pasta de destino",
-                changeDirBtn: "📁 Alterar",
-                dlMp3Label: "Converter para MP3 ao baixar",
-                enqueueDownloadBtn: "Adicionar à fila",
-                progressTitle: "Progresso das tarefas",
-                eventsTitle: "Registro de eventos",
-                clearBtn: "Limpar",
-                clearConfirm: "Deseja limpar o progresso das tarefas e o registro de eventos?",
-                modalCancelBtn: "Cancelar",
-                modalConfirmBtn: "Limpar",
-                cancelBtn: "Cancelar",
-                cancelled: "Cancelado",
-                logReady: "Pronto.",
-                queued: "Adicionado à fila",
-                preparingVideo: "Preparando vídeo",
-                preparingMp3: "Preparando MP3",
-                downloading: "Baixando",
-                downloadingMp3: "Baixando MP3",
-                converting: "Convertendo",
-                completed: "Concluído",
-                failed: "Erro",
-                stageGeneratingGif: "Gerando GIF otimizado",
-                stageExtractingMp3: "Extraindo áudio MP3",
-                logEnqueued: "Adicionado à fila",
-                logEvent: "Evento",
-                logError: "Erro",
-                logQualitiesLoaded: "Qualidades ≥ 480p carregadas",
-                logNoQualities: "Nenhum formato ≥ 480p encontrado; usando qualidade automática.",
-                missingToolsPrefix: "Ferramentas ausentes:",
-                missingToolsHint: "Você pode instalar os pacotes ausentes com o winget ou colocar os .exe ao lado do Nexora / em tools/.",
-                installWingetBtn: "Instalar com winget",
-                installingWingetBtn: "Instalando...",
-                wingetConfirm: "Instalar as ferramentas ausentes usando o winget?",
-                wingetPkgInstalling: "[{idx}/{total}] Instalando {pkg} com winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} instalado.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} já está instalado ou atualizado.",
-                wingetDone: "Ferramentas ausentes prontas."
-            },
-            ru: {
-                convertCardTitle: "Конвертировать файл (MP3 / GIF)",
-                filePathLabel: "Путь к файлу",
-                browseBtn: "📁 Обзор",
-                dropHintText: "Перетащите файл сюда или нажмите Обзор.",
-                formatLabel: "Формат",
-                optMp3: "MP3 (папка .../mp3)",
-                optGif: "GIF (папка .../gif)",
-                gifWidthLabel: "Ширина (px)",
-                gifHeightLabel: "Высота (px)",
-                gifFpsLabel: "FPS (макс. 30)",
-                gifOptionalHint: "Оставьте ширину, высоту или FPS пустыми, чтобы сохранить исходные значения.",
-                keepAspectLabel: "Сохранять пропорции",
-                gifStartLabel: "Начальная секунда (пусто = 0)",
-                gifDurationLabel: "Длительность в сек (пусто = весь)",
-                errPositiveDim: "Ширина и высота должны быть положительными числами (> 0).",
-                errFpsRange: "FPS должен быть от 1 до 30 (или пустым для оригинала).",
-                errStartNegative: "Начальная секунда не может быть отрицательной.",
-                errDurationPositive: "Длительность должна быть больше 0.",
-                estSummary: "Оценка GIF: ~{size} МБ ({w}×{h} при {fps} FPS, ~{dur}с).",
-                estUnknown: "Оценка GIF: ~{size} МБ (при {fps} FPS, полная длительность).",
-                warnLargeGif: "Внимание: GIF может получиться большим (~{size} МБ). Уменьшите FPS, разрешение или длительность.",
-                enqueueConvertBtn: "Добавить в очередь",
-                downloadCardTitle: "Скачать по URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Качество ≥ 480p",
-                qualityLabel: "Качество видео (от 480p и выше)",
-                autoQuality: "Авто (лучшее доступное)",
-                playlistItemsLabel: "Номера элементов плейлиста / микса (только для списков/миксов, напр. 1, 3, 10)",
-                cookiesBrowserLabel: "Cookies браузера (для видео с возрастным ограничением)",
-                optCookieNone: "Нет",
-                optCookieFirefox: "Firefox (рекомендуется)",
-                cookiesWarningText: "Использует вашу активную сессию только для видео с возрастным ограничением. Рекомендуется дополнительный аккаунт; скачивание может нарушать правила платформы. Закройте браузеры на базе Chromium, если база cookies заблокирована.",
-                saveDirLabel: "Папка сохранения",
-                changeDirBtn: "📁 Изменить",
-                dlMp3Label: "Конвертировать в MP3 при скачивании",
-                enqueueDownloadBtn: "Добавить в очередь",
-                progressTitle: "Прогресс задач",
-                eventsTitle: "Журнал событий",
-                clearBtn: "Очистить",
-                clearConfirm: "Очистить прогресс задач и журнал событий?",
-                modalCancelBtn: "Отмена",
-                modalConfirmBtn: "Очистить",
-                cancelBtn: "Отмена",
-                cancelled: "Отменено",
-                logReady: "Готово.",
-                queued: "Добавлено в очередь",
-                preparingVideo: "Подготовка видео",
-                preparingMp3: "Подготовка MP3",
-                downloading: "Загрузка",
-                downloadingMp3: "Загрузка MP3",
-                converting: "Конвертация",
-                completed: "Завершено",
-                failed: "Ошибка",
-                stageGeneratingGif: "Создание оптимизированного GIF",
-                stageExtractingMp3: "Извлечение аудио MP3",
-                logEnqueued: "Добавлено в очередь",
-                logEvent: "Событие",
-                logError: "Ошибка",
-                logQualitiesLoaded: "Качества ≥ 480p загружены",
-                logNoQualities: "Форматы ≥ 480p не найдены; используется автовыбор.",
-                missingToolsPrefix: "Отсутствуют инструменты:",
-                missingToolsHint: "Установите недостающие пакеты через winget или положите .exe рядом с Nexora / в папку tools/.",
-                installWingetBtn: "Установить через winget",
-                installingWingetBtn: "Установка...",
-                wingetConfirm: "Установить недостающие инструменты через winget?",
-                wingetPkgInstalling: "[{idx}/{total}] Установка {pkg} через winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} установлен.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} уже установлен или актуален.",
-                wingetDone: "Недостающие инструменты готовы."
-            },
-            "zh-CN": {
-                convertCardTitle: "转换文件 (MP3 / GIF)",
-                filePathLabel: "文件路径",
-                browseBtn: "📁 浏览",
-                dropHintText: "将文件拖放到此处或点击浏览。",
-                formatLabel: "格式",
-                optMp3: "MP3 (.../mp3 文件夹)",
-                optGif: "GIF (.../gif 文件夹)",
-                gifWidthLabel: "宽度 (px)",
-                gifHeightLabel: "高度 (px)",
-                gifFpsLabel: "FPS（最高 30）",
-                gifOptionalHint: "宽度、高度或 FPS 留空则保留原始值。",
-                keepAspectLabel: "保持宽高比",
-                gifStartLabel: "开始秒数（留空 = 0）",
-                gifDurationLabel: "时长（秒，留空 = 完整）",
-                errPositiveDim: "宽度和高度必须为大于 0 的数字。",
-                errFpsRange: "FPS 必须在 1 到 30 之间（或留空使用原始值）。",
-                errStartNegative: "开始秒数不能为负数。",
-                errDurationPositive: "时长必须大于 0。",
-                estSummary: "预计 GIF：约 {size} MB（{w}×{h} @ {fps} FPS，约 {dur} 秒）。",
-                estUnknown: "预计 GIF：约 {size} MB（@ {fps} FPS，完整时长）。",
-                warnLargeGif: "提示：生成的 GIF 可能较大（约 {size} MB）。建议降低 FPS、分辨率或时长。",
-                enqueueConvertBtn: "加入队列",
-                downloadCardTitle: "从 URL 下载",
-                urlLabel: "URL（YouTube、X、Instagram...）",
-                qualitiesBtn: "画质 ≥ 480p",
-                qualityLabel: "视频画质（480p 及以上）",
-                autoQuality: "自动（最佳可用）",
-                playlistItemsLabel: "播放列表 / 组合编号（仅限列表/组合，例如 1, 3, 10）",
-                cookiesBrowserLabel: "浏览器 Cookie（用于年龄限制视频）",
-                optCookieNone: "无",
-                optCookieFirefox: "Firefox（推荐）",
-                cookiesWarningText: "仅在年龄限制视频中使用您的已登录会话。建议使用小号；下载可能违反平台条款。如果 Cookie 数据库被锁定，请关闭 Chromium 内核浏览器。",
-                saveDirLabel: "保存文件夹",
-                changeDirBtn: "📁 更改",
-                dlMp3Label: "下载时转换为 MP3",
-                enqueueDownloadBtn: "加入队列",
-                progressTitle: "任务进度",
-                eventsTitle: "事件日志",
-                clearBtn: "清除",
-                clearConfirm: "要清除任务进度和事件日志吗？",
-                modalCancelBtn: "取消",
-                modalConfirmBtn: "清除",
-                cancelBtn: "取消",
-                cancelled: "已取消",
-                logReady: "就绪。",
-                queued: "已加入队列",
-                preparingVideo: "正在准备视频",
-                preparingMp3: "正在准备 MP3",
-                downloading: "正在下载",
-                downloadingMp3: "正在下载 MP3",
-                converting: "正在转换",
-                completed: "已完成",
-                failed: "错误",
-                stageGeneratingGif: "正在生成优化的 GIF",
-                stageExtractingMp3: "正在提取 MP3 音频",
-                logEnqueued: "已加入队列",
-                logEvent: "事件",
-                logError: "错误",
-                logQualitiesLoaded: "已加载 ≥ 480p 画质",
-                logNoQualities: "未检测到 ≥ 480p 格式；将使用自动画质。",
-                missingToolsPrefix: "缺少工具：",
-                missingToolsHint: "您可以使用 winget 安装缺少的程序，或将 .exe 放在 Nexora 旁边 / tools/ 目录下。",
-                installWingetBtn: "使用 winget 安装",
-                installingWingetBtn: "正在安装...",
-                wingetConfirm: "是否使用 winget 安装缺少的工具？",
-                wingetPkgInstalling: "[{idx}/{total}] 正在使用 winget 安装 {pkg}...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} 已安装。",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} 已安装或已是最新版本。",
-                wingetDone: "缺少的工具已就绪。"
-            },
-            fr: {
-                convertCardTitle: "Convertir un fichier (MP3 / GIF)",
-                filePathLabel: "Chemin du fichier",
-                browseBtn: "📁 Parcourir",
-                dropHintText: "Glissez-déposez un fichier ici ou cliquez sur Parcourir.",
-                formatLabel: "Format",
-                optMp3: "MP3 (dossier .../mp3)",
-                optGif: "GIF (dossier .../gif)",
-                gifWidthLabel: "Largeur (px)",
-                gifHeightLabel: "Hauteur (px)",
-                gifFpsLabel: "FPS (max 30)",
-                gifOptionalHint: "Laissez largeur, hauteur ou FPS vides pour conserver les valeurs d'origine.",
-                keepAspectLabel: "Conserver les proportions",
-                gifStartLabel: "Seconde de début (vide = 0)",
-                gifDurationLabel: "Durée en sec (vide = complet)",
-                errPositiveDim: "La largeur et la hauteur doivent être supérieures à 0.",
-                errFpsRange: "Les FPS doivent être entre 1 et 30 (ou vides pour l'original).",
-                errStartNegative: "La seconde de début ne peut pas être négative.",
-                errDurationPositive: "La durée doit être supérieure à 0.",
-                estSummary: "Estimation GIF : ~{size} Mo ({w}×{h} à {fps} FPS, ~{dur}s).",
-                estUnknown: "Estimation GIF : ~{size} Mo (à {fps} FPS, durée complète).",
-                warnLargeGif: "Attention : le GIF risque d'être volumineux (~{size} Mo). Réduisez les FPS, la résolution ou la durée.",
-                enqueueConvertBtn: "Ajouter à la file",
-                downloadCardTitle: "Télécharger depuis une URL",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Qualités ≥ 480p",
-                qualityLabel: "Qualité vidéo (480p et plus)",
-                autoQuality: "Auto (meilleure disponible)",
-                playlistItemsLabel: "Numéros de playlist / Mix (playlists/mix uniquement, ex. 1, 3, 10)",
-                cookiesBrowserLabel: "Cookies du navigateur (vidéos soumises à une limite d'âge)",
-                optCookieNone: "Aucun",
-                optCookieFirefox: "Firefox (recommandé)",
-                cookiesWarningText: "Utilise votre session connectée uniquement pour les vidéos soumises à une limite d'âge. Un compte secondaire est recommandé ; le téléchargement peut aller à l'encontre des conditions d'utilisation. Fermez les navigateurs Chromium si leur base de cookies est verrouillée.",
-                saveDirLabel: "Dossier de destination",
-                changeDirBtn: "📁 Changer",
-                dlMp3Label: "Convertir en MP3 au téléchargement",
-                enqueueDownloadBtn: "Ajouter à la file",
-                progressTitle: "Progression des tâches",
-                eventsTitle: "Journal des événements",
-                clearBtn: "Effacer",
-                clearConfirm: "Effacer la progression des tâches et le journal des événements ?",
-                modalCancelBtn: "Annuler",
-                modalConfirmBtn: "Effacer",
-                cancelBtn: "Annuler",
-                cancelled: "Annulé",
-                logReady: "Prêt.",
-                queued: "Ajouté à la file",
-                preparingVideo: "Préparation de la vidéo",
-                preparingMp3: "Préparation du MP3",
-                downloading: "Téléchargement",
-                downloadingMp3: "Téléchargement MP3",
-                converting: "Conversion",
-                completed: "Terminé",
-                failed: "Erreur",
-                stageGeneratingGif: "Génération d'un GIF optimisé",
-                stageExtractingMp3: "Extraction de l'audio MP3",
-                logEnqueued: "Ajouté à la file",
-                logEvent: "Événement",
-                logError: "Erreur",
-                logQualitiesLoaded: "Qualités ≥ 480p chargées",
-                logNoQualities: "Aucun format ≥ 480p trouvé ; qualité automatique utilisée.",
-                missingToolsPrefix: "Outils manquants :",
-                missingToolsHint: "Vous pouvez installer les paquets manquants avec winget ou placer leurs .exe à côté de Nexora / dans tools/.",
-                installWingetBtn: "Installer avec winget",
-                installingWingetBtn: "Installation...",
-                wingetConfirm: "Installer les outils manquants avec winget ?",
-                wingetPkgInstalling: "[{idx}/{total}] Installation de {pkg} avec winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} installé.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} est déjà installé ou à jour.",
-                wingetDone: "Outils manquants prêts."
-            },
-            de: {
-                convertCardTitle: "Datei konvertieren (MP3 / GIF)",
-                filePathLabel: "Dateipfad",
-                browseBtn: "📁 Durchsuchen",
-                dropHintText: "Datei hierher ziehen und ablegen oder Durchsuchen klicken.",
-                formatLabel: "Format",
-                optMp3: "MP3 (Ordner .../mp3)",
-                optGif: "GIF (Ordner .../gif)",
-                gifWidthLabel: "Breite (px)",
-                gifHeightLabel: "Höhe (px)",
-                gifFpsLabel: "FPS (max. 30)",
-                gifOptionalHint: "Breite, Höhe oder FPS leer lassen, um Originalwerte zu behalten.",
-                keepAspectLabel: "Seitenverhältnis beibehalten",
-                gifStartLabel: "Startsekunde (leer = 0)",
-                gifDurationLabel: "Dauer in Sek. (leer = komplett)",
-                errPositiveDim: "Breite und Höhe müssen positive Zahlen (> 0) sein.",
-                errFpsRange: "FPS müssen zwischen 1 und 30 liegen (oder leer für Original).",
-                errStartNegative: "Die Startsekunde darf nicht negativ sein.",
-                errDurationPositive: "Die Dauer muss größer als 0 sein.",
-                estSummary: "GIF-Schätzung: ~{size} MB ({w}×{h} @ {fps} FPS, ~{dur}s).",
-                estUnknown: "GIF-Schätzung: ~{size} MB (@ {fps} FPS, volle Dauer).",
-                warnLargeGif: "Hinweis: Das GIF kann recht groß werden (~{size} MB). Verringern Sie FPS, Auflösung oder Dauer.",
-                enqueueConvertBtn: "Zur Warteschlange hinzufügen",
-                downloadCardTitle: "Von URL herunterladen",
-                urlLabel: "URL (YouTube, X, Instagram...)",
-                qualitiesBtn: "Qualitäten ≥ 480p",
-                qualityLabel: "Videoqualität (ab 480p)",
-                autoQuality: "Automatisch (beste verfügbar)",
-                playlistItemsLabel: "Playlist- / Mix-Nummern (nur Playlists/Mixes, z. B. 1, 3, 10)",
-                cookiesBrowserLabel: "Browser-Cookies (für altersbeschränkte Videos)",
-                optCookieNone: "Keine",
-                optCookieFirefox: "Firefox (empfohlen)",
-                cookiesWarningText: "Verwendet Ihre angemeldete Sitzung nur für altersbeschränkte Videos. Ein Zweitkonto wird empfohlen; Herunterladen kann gegen Plattformbedingungen verstoßen. Schließen Sie Chromium-Browser, falls die Cookie-Datenbank gesperrt ist.",
-                saveDirLabel: "Zielordner",
-                changeDirBtn: "📁 Ändern",
-                dlMp3Label: "Beim Download in MP3 konvertieren",
-                enqueueDownloadBtn: "Zur Warteschlange hinzufügen",
-                progressTitle: "Aufgabenfortschritt",
-                eventsTitle: "Ereignisprotokoll",
-                clearBtn: "Leeren",
-                clearConfirm: "Aufgabenfortschritt und Ereignisprotokoll leeren?",
-                modalCancelBtn: "Abbrechen",
-                modalConfirmBtn: "Leeren",
-                cancelBtn: "Abbrechen",
-                cancelled: "Abgebrochen",
-                logReady: "Bereit.",
-                queued: "Zur Warteschlange hinzugefügt",
-                preparingVideo: "Video wird vorbereitet",
-                preparingMp3: "MP3 wird vorbereitet",
-                downloading: "Wird heruntergeladen",
-                downloadingMp3: "MP3 wird heruntergeladen",
-                converting: "Wird konvertiert",
-                completed: "Abgeschlossen",
-                failed: "Fehler",
-                stageGeneratingGif: "Optimiertes GIF wird erstellt",
-                stageExtractingMp3: "MP3-Audio wird extrahiert",
-                logEnqueued: "Zur Warteschlange hinzugefügt",
-                logEvent: "Ereignis",
-                logError: "Fehler",
-                logQualitiesLoaded: "Qualitäten ≥ 480p geladen",
-                logNoQualities: "Keine Formate ≥ 480p gefunden; automatische Qualität wird verwendet.",
-                missingToolsPrefix: "Fehlende Werkzeuge:",
-                missingToolsHint: "Installieren Sie fehlende Pakete mit winget oder legen Sie die .exe-Dateien neben Nexora / in tools/ ab.",
-                installWingetBtn: "Mit winget installieren",
-                installingWingetBtn: "Wird installiert...",
-                wingetConfirm: "Fehlende Werkzeuge mit winget installieren?",
-                wingetPkgInstalling: "[{idx}/{total}] Installiere {pkg} mit winget...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} installiert.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} ist bereits installiert oder aktuell.",
-                wingetDone: "Fehlende Werkzeuge bereit."
-            },
-            ja: {
-                convertCardTitle: "ファイルを変換 (MP3 / GIF)",
-                filePathLabel: "ファイルパス",
-                browseBtn: "📁 参照",
-                dropHintText: "ここにファイルをドラッグ＆ドロップするか、参照をクリックしてください。",
-                formatLabel: "形式",
-                optMp3: "MP3 (.../mp3 フォルダ)",
-                optGif: "GIF (.../gif フォルダ)",
-                gifWidthLabel: "幅 (px)",
-                gifHeightLabel: "高さ (px)",
-                gifFpsLabel: "FPS（最大 30）",
-                gifOptionalHint: "幅・高さ・FPS を空欄にすると元の値を維持します。",
-                keepAspectLabel: "アスペクト比を維持",
-                gifStartLabel: "開始秒（空欄 = 0）",
-                gifDurationLabel: "長さ・秒（空欄 = 全体）",
-                errPositiveDim: "幅と高さは 0 より大きい数値を入力してください。",
-                errFpsRange: "FPS は 1〜30 の範囲（または元維持のため空欄）にしてください。",
-                errStartNegative: "開始秒は 0 以上にしてください。",
-                errDurationPositive: "長さは 0 より大きくしてください。",
-                estSummary: "GIF 推定サイズ：約 {size} MB（{w}×{h} @ {fps} FPS、約 {dur}秒）。",
-                estUnknown: "GIF 推定サイズ：約 {size} MB（@ {fps} FPS、全体）。",
-                warnLargeGif: "注意：GIF サイズが大きくなる可能性があります（約 {size} MB）。FPS や解像度、長さを下げてみてください。",
-                enqueueConvertBtn: "キューに追加",
-                downloadCardTitle: "URL からダウンロード",
-                urlLabel: "URL（YouTube、X、Instagram...）",
-                qualitiesBtn: "画質 ≥ 480p",
-                qualityLabel: "動画画質（480p 以上）",
-                autoQuality: "自動（利用可能な最高画質）",
-                playlistItemsLabel: "プレイリスト / ミックス番号（リスト・ミックスのみ、例: 1, 3, 10）",
-                cookiesBrowserLabel: "ブラウザ Cookie（年齢制限動画用）",
-                optCookieNone: "なし",
-                optCookieFirefox: "Firefox（推奨）",
-                cookiesWarningText: "年齢制限のある動画にのみログイン中のセッションを使用します。サブアカウントの使用を推奨します。ダウンロードはプラットフォームの利用規約に反する場合があります。Cookie データベースがロックされている場合は Chromium 系ブラウザを閉じてください。",
-                saveDirLabel: "保存先フォルダ",
-                changeDirBtn: "📁 変更",
-                dlMp3Label: "ダウンロード時に MP3 へ変換",
-                enqueueDownloadBtn: "キューに追加",
-                progressTitle: "タスクの進行状況",
-                eventsTitle: "イベントログ",
-                clearBtn: "クリア",
-                clearConfirm: "タスクの進行状況とイベントログをクリアしますか？",
-                modalCancelBtn: "キャンセル",
-                modalConfirmBtn: "クリア",
-                cancelBtn: "キャンセル",
-                cancelled: "キャンセル済み",
-                logReady: "準備完了。",
-                queued: "キューに追加済み",
-                preparingVideo: "動画を準備中",
-                preparingMp3: "MP3 を準備中",
-                downloading: "ダウンロード中",
-                downloadingMp3: "MP3 をダウンロード中",
-                converting: "変換中",
-                completed: "完了",
-                failed: "エラー",
-                stageGeneratingGif: "最適化された GIF を生成中",
-                stageExtractingMp3: "MP3 音声を抽出中",
-                logEnqueued: "キューに追加",
-                logEvent: "イベント",
-                logError: "エラー",
-                logQualitiesLoaded: "480p 以上の画質を読み込みました",
-                logNoQualities: "480p 以上の形式が見つかりませんでした。自動画質を使用します。",
-                missingToolsPrefix: "不足しているツール：",
-                missingToolsHint: "winget で不足パッケージをインストールするか、.exe を Nexora の横または tools/ に配置してください。",
-                installWingetBtn: "winget でインストール",
-                installingWingetBtn: "インストール中...",
-                wingetConfirm: "winget を使って不足しているツールをインストールしますか？",
-                wingetPkgInstalling: "[{idx}/{total}] {pkg} を winget でインストール中...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} をインストールしました。",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg} はインストール済みまたは最新です。",
-                wingetDone: "不足しているツールの準備が完了しました。"
-            },
-            ko: {
-                convertCardTitle: "파일 변환 (MP3 / GIF)",
-                filePathLabel: "파일 경로",
-                browseBtn: "📁 찾아보기",
-                dropHintText: "여기에 파일을 드래그 앤 드롭하거나 찾아보기를 클릭하세요.",
-                formatLabel: "형식",
-                optMp3: "MP3 (.../mp3 폴더)",
-                optGif: "GIF (.../gif 폴더)",
-                gifWidthLabel: "너비 (px)",
-                gifHeightLabel: "높이 (px)",
-                gifFpsLabel: "FPS（최대 30）",
-                gifOptionalHint: "너비, 높이 또는 FPS를 비워두면 원본 값을 유지합니다.",
-                keepAspectLabel: "가로세로 비율 유지",
-                gifStartLabel: "시작 초（비워두면 = 0）",
-                gifDurationLabel: "길이·초（비워두면 = 전체）",
-                errPositiveDim: "너비와 높이는 0보다 큰 숫자여야 합니다.",
-                errFpsRange: "FPS는 1~30 사이이거나 원본 유지를 위해 비워두세요.",
-                errStartNegative: "시작 초는 음수일 수 없습니다.",
-                errDurationPositive: "길이는 0보다 커야 합니다.",
-                estSummary: "예상 GIF 크기: 약 {size} MB（{w}×{h} @ {fps} FPS, 약 {dur}초）。",
-                estUnknown: "예상 GIF 크기: 약 {size} MB（@ {fps} FPS, 전체 길이）。",
-                warnLargeGif: "주의: GIF 용량이 커질 수 있습니다（약 {size} MB）。FPS, 해상도 또는 길이를 줄여보세요.",
-                enqueueConvertBtn: "대기열에 추가",
-                downloadCardTitle: "URL에서 다운로드",
-                urlLabel: "URL（YouTube, X, Instagram...）",
-                qualitiesBtn: "화질 ≥ 480p",
-                qualityLabel: "동영상 화질（480p 이상）",
-                autoQuality: "자동（사용 가능한 최고 화질）",
-                playlistItemsLabel: "재생목록 / 믹스 항목 번호（재생목록/믹스만 해당, 예: 1, 3, 10）",
-                cookiesBrowserLabel: "브라우저 쿠키（연령 제한 동영상용）",
-                optCookieNone: "없음",
-                optCookieFirefox: "Firefox（권장）",
-                cookiesWarningText: "연령 제한 동영상에만 로그인된 세션을 사용합니다. 부계정 사용을 권장하며, 다운로드는 플랫폼 이용약관에 위배될 수 있습니다. 쿠키 데이터베이스가 잠긴 경우 Chromium 기반 브라우저를 닫아주세요.",
-                saveDirLabel: "저장 폴더",
-                changeDirBtn: "📁 변경",
-                dlMp3Label: "다운로드 시 MP3로 변환",
-                enqueueDownloadBtn: "대기열에 추가",
-                progressTitle: "작업 진행률",
-                eventsTitle: "이벤트 로그",
-                clearBtn: "지우기",
-                clearConfirm: "작업 진행률과 이벤트 로그를 지우시겠습니까?",
-                modalCancelBtn: "취소",
-                modalConfirmBtn: "지우기",
-                cancelBtn: "취소",
-                cancelled: "취소됨",
-                logReady: "준비됨.",
-                queued: "대기열에 추가됨",
-                preparingVideo: "동영상 준비 중",
-                preparingMp3: "MP3 준비 중",
-                downloading: "다운로드 중",
-                downloadingMp3: "MP3 다운로드 중",
-                converting: "변환 중",
-                completed: "완료됨",
-                failed: "오류",
-                stageGeneratingGif: "최적화된 GIF 생성 중",
-                stageExtractingMp3: "MP3 오디오 추출 중",
-                logEnqueued: "대기열 추가",
-                logEvent: "이벤트",
-                logError: "오류",
-                logQualitiesLoaded: "480p 이상 화질 로드됨",
-                logNoQualities: "480p 이상 형식이 없어 자동 화질을 사용합니다.",
-                missingToolsPrefix: "누락된 도구:",
-                missingToolsHint: "winget으로 누락된 패키지를 설치하거나 .exe 파일을 Nexora 옆 또는 tools/ 폴더에 두세요.",
-                installWingetBtn: "winget으로 설치",
-                installingWingetBtn: "설치 중...",
-                wingetConfirm: "winget을 사용하여 누락된 도구를 설치하시겠습니까?",
-                wingetPkgInstalling: "[{idx}/{total}] winget으로 {pkg} 설치 중...",
-                wingetPkgInstalled: "[{idx}/{total}] {pkg} 설치 완료.",
-                wingetPkgAlreadySatisfied: "[{idx}/{total}] {pkg}이(가) 이미 설치되었거나 최신 상태입니다.",
-                wingetDone: "누락된 도구가 준비되었습니다."
-            }
-        };
-
-        let currentLang = "en";
-
-        function t(key, vars = {}) {
-            const activeDict = I18N[currentLang] || {};
-            let template = Object.prototype.hasOwnProperty.call(activeDict, key)
-                ? activeDict[key]
-                : (I18N.en[key] || key);
-            for (const [k, v] of Object.entries(vars)) {
-                template = template.replaceAll(`{${k}}`, String(v));
-            }
-            return template;
-        }
-
-        function looksLikePlaylistOrMix(rawUrl) {
-            if (!rawUrl) return false;
-            const lower = rawUrl.toLowerCase();
-            return (
-                /[?&](list|playlist)=[^&#]+/.test(lower) ||
-                lower.includes("/playlist") ||
-                lower.includes("/sets/") ||
-                lower.includes("/album/")
-            );
-        }
-
-        function syncPlaylistInputState() {
-            const input = document.getElementById("playlistItemsInput");
-            if (!input) return;
-            const urlVal = document.getElementById("dlUrl")?.value.trim() || "";
-            const enabled = detectedPlaylistForUrl || looksLikePlaylistOrMix(urlVal);
-            input.disabled = !enabled;
-            if (!enabled) {
-                input.value = "";
-            }
-        }
-
-        function handleUrlInputChange() {
-            detectedPlaylistForUrl = false;
-            syncPlaylistInputState();
-        }
-
-        function translateStage(stage) {
-            if (!stage) return stage;
-            const mappedKey = STAGE_KEY_MAP[stage];
-            if (mappedKey) return t(mappedKey);
-            return stage;
-        }
-
-        function localizeEventPayload(evPayload) {
-            if (!evPayload || typeof evPayload !== "object") return evPayload;
-            const copy = { ...evPayload };
-            if (copy.payload && typeof copy.payload === "object") {
-                const inner = { ...copy.payload };
-                if (typeof inner.stage === "string") {
-                    inner.stage = translateStage(inner.stage);
-                }
-                copy.payload = inner;
-            }
-            return copy;
-        }
+        const jobs = new Map();
+        const logEntries = [];
+        const logEl = document.getElementById("log");
+        const jobsListEl = document.getElementById("taskList");
+        const jobsCountEl = document.getElementById("taskCountBadge");
 
         function renderLog() {
+            if (!logEl) return;
             if (logEntries.length === 0) {
                 logEl.textContent = t("logReady");
                 return;
@@ -1588,21 +519,12 @@
                     if (entry.type === "enqueued") return `${t("logEnqueued")}: ${entry.value}`;
                     if (entry.type === "qualities_loaded") return `${t("logQualitiesLoaded")}: ${entry.value}`;
                     if (entry.type === "no_qualities") return t("logNoQualities");
-                    if (entry.type === "winget_pkg_installing") {
-                        return t("wingetPkgInstalling", entry.vars || {});
-                    }
-                    if (entry.type === "winget_pkg_installed") {
-                        return t("wingetPkgInstalled", entry.vars || {});
-                    }
-                    if (entry.type === "winget_pkg_already_satisfied") {
-                        return t("wingetPkgAlreadySatisfied", entry.vars || {});
-                    }
+                    if (entry.type === "winget_pkg_installing") return t("wingetPkgInstalling", entry.vars || {});
+                    if (entry.type === "winget_pkg_installed") return t("wingetPkgInstalled", entry.vars || {});
+                    if (entry.type === "winget_pkg_already_satisfied") return t("wingetPkgAlreadySatisfied", entry.vars || {});
                     if (entry.type === "winget_done") return t("wingetDone");
-                    if (entry.type === "info") return String(entry.value);
                     if (entry.type === "error") return `${t("logError")}: ${entry.value}`;
-                    if (entry.type === "event") {
-                        return `${t("logEvent")}: ${JSON.stringify(localizeEventPayload(entry.value))}`;
-                    }
+                    if (entry.type === "event") return `${t("logEvent")}: ${JSON.stringify(localizeEventPayload(entry.value))}`;
                     return `${t("logEvent")}: ${entry.value}`;
                 })
                 .join("\n");
@@ -1614,308 +536,108 @@
             renderLog();
         }
 
-        function closeConfirmModal(result = false) {
-            const modal = document.getElementById("clearModal");
-            if (modal) {
-                modal.classList.remove("open");
-            }
-            if (pendingModalResolve) {
-                const resolve = pendingModalResolve;
-                pendingModalResolve = null;
-                resolve(result);
-            }
-        }
-
-        function openConfirmModal(message, confirmLabel = null, cancelLabel = null) {
-            const modal = document.getElementById("clearModal");
-            const descEl = document.getElementById("modalDescText");
-            const cancelBtn = document.getElementById("modalCancelBtn");
-            const confirmBtn = document.getElementById("modalConfirmBtn");
-
-            if (!modal || !descEl || !cancelBtn || !confirmBtn) {
-                return Promise.resolve(false);
-            }
-
-            if (pendingModalResolve) {
-                pendingModalResolve(false);
-                pendingModalResolve = null;
-            }
-
-            descEl.textContent = message;
-            cancelBtn.textContent = cancelLabel || t("modalCancelBtn");
-            confirmBtn.textContent = confirmLabel || t("modalConfirmBtn");
-            modal.classList.add("open");
-
-            return new Promise((resolve) => {
-                pendingModalResolve = resolve;
-            });
-        }
-
-        function openClearModal() {
-            openConfirmModal(t("clearConfirm")).then((confirmed) => {
-                if (confirmed) {
-                    jobElements.clear();
-                    jobsListEl.innerHTML = "";
-                    logEntries.length = 0;
-                    addLogEntry("ready");
-                }
-            });
-        }
-
-        function closeClearModal() {
-            closeConfirmModal(false);
-        }
-
-        document.getElementById("clearModal").addEventListener("click", (e) => {
-            if (e.target.id === "clearModal") {
-                closeConfirmModal(false);
-            }
-        });
-
-        document.getElementById("modalCancelBtn").addEventListener("click", () => {
-            closeConfirmModal(false);
-        });
-
-        document.getElementById("modalConfirmBtn").addEventListener("click", () => {
-            closeConfirmModal(true);
-        });
-
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && document.getElementById("clearModal").classList.contains("open")) {
-                closeConfirmModal(false);
-            }
-        });
-
-        async function cancelJobById(jobId) {
-            if (!invoke || !jobId) return;
-            try {
-                await invoke("cancel_job", { jobId });
-            } catch (err) {
-                addLogEntry("error", String(err));
-            }
-        }
-
-        function updateJobCardDisplay(ui) {
-            const shortId = ui.jobId.slice(0, 8);
-            const pct = ui.percent;
-            const isTerminal = ui.state === "Completed" || ui.state === "Failed" || ui.state === "Cancelled";
-
-            if (ui.cancelBtn) {
-                ui.cancelBtn.textContent = t("cancelBtn");
-                ui.cancelBtn.style.display = isTerminal ? "none" : "inline-flex";
-            }
-
-            if (ui.state === "Queued") {
-                ui.title.textContent = `${t("queued")} (${shortId})`;
-                ui.meta.textContent = "0%";
-                ui.fill.style.width = "0%";
-            } else if (ui.state === "Metadata") {
-                const prepText = ui.isMp3 ? t("preparingMp3") : t("preparingVideo");
-                renderJobTitle(ui, prepText);
-            } else if (ui.state === "Downloading") {
-                const dlText = ui.isMp3 ? t("downloadingMp3") : t("downloading");
-                renderJobTitle(ui, dlText);
-                ui.meta.textContent = `${pct.toFixed(1)}% · ${ui.speed} · ETA ${ui.eta}`;
-                ui.fill.style.width = `${pct}%`;
-            } else if (ui.state === "Converting") {
-                const stageText = ui.stage ? translateStage(ui.stage) : t("converting");
-                renderJobTitle(ui, stageText);
-                ui.meta.textContent = `${pct.toFixed(1)}%`;
-                ui.fill.style.width = `${pct}%`;
-            } else if (ui.state === "Completed") {
-                const targetLabel = ui.mediaTitle || ui.outputPath || shortId;
-                ui.title.textContent = `${t("completed")} · ${targetLabel}`;
-                ui.meta.textContent = "100%";
-                ui.fill.style.width = "100%";
-                ui.fill.classList.add("done");
-            } else if (ui.state === "Cancelled") {
-                const targetLabel = ui.mediaTitle || shortId;
-                ui.title.textContent = `${t("cancelled")} · ${targetLabel}`;
-                ui.meta.textContent = t("cancelled");
-                ui.fill.classList.add("cancelled");
-            } else if (ui.state === "Failed") {
-                ui.title.textContent = `${t("failed")}: ${ui.error}`;
-                ui.meta.textContent = t("failed");
-                ui.fill.classList.add("error");
-            }
-        }
-
         function applyLanguage(code) {
-            currentLang = I18N[code] ? code : "en";
-            document.getElementById("langSelect").value = code;
+            const resolved = setLanguage(code);
+            document.getElementById("langSelect").value = resolved;
+            document.documentElement.lang = resolved === "es-AR" ? "es" : resolved;
 
-            const staticIds = [
-                "convertCardTitle",
-                "filePathLabel",
-                "browseBtn",
-                "dropHintText",
-                "formatLabel",
-                "optMp3",
-                "optGif",
-                "gifWidthLabel",
-                "gifHeightLabel",
-                "gifFpsLabel",
-                "gifOptionalHint",
-                "keepAspectLabel",
-                "gifStartLabel",
-                "gifDurationLabel",
-                "enqueueConvertBtn",
-                "downloadCardTitle",
-                "urlLabel",
-                "qualitiesBtn",
-                "qualityLabel",
-                "playlistItemsLabel",
-                "cookiesBrowserLabel",
-                "optCookieNone",
-                "optCookieFirefox",
-                "cookiesWarningText",
-                "saveDirLabel",
-                "changeDirBtn",
-                "dlMp3Label",
-                "enqueueDownloadBtn",
-                "progressTitle",
-                "eventsTitle",
-                "clearBtn",
-                "modalCancelBtn",
-                "modalConfirmBtn"
+            const ids = [
+                "convertCardTitle", "filePathLabel", "browseBtnText", "dropHintText", "formatLabel",
+                "gifWidthLabel", "gifHeightLabel", "gifFpsLabel", "gifOptionalHint", "keepAspectLabel",
+                "gifStartLabel", "gifDurationLabel", "enqueueConvertBtnText", "downloadCardTitle",
+                "urlLabel", "qualitiesBtnText", "qualityLabel", "playlistItemsLabel", "playlistToggleAllBtn",
+                "cookiesBrowserLabel", "optCookieNone", "optCookieFirefox", "cookiesWarningText",
+                "dlMp3Label", "saveDirLabel", "changeDirBtnText", "enqueueDownloadBtnText",
+                "progressTitle", "eventsTitle", "clearBtnText", "modalCancelBtn"
             ];
-
-            for (const id of staticIds) {
+            for (const id of ids) {
                 const el = document.getElementById(id);
                 if (el) el.textContent = t(id);
             }
 
-            if (document.getElementById("clearModal").classList.contains("open")) {
-                document.getElementById("modalDescText").textContent = t("clearConfirm");
-            }
+            const confirmSpan = document.getElementById("modalConfirmBtnText");
+            if (confirmSpan) confirmSpan.textContent = t("modalConfirmBtn");
 
             const autoOpt = document.getElementById("optAutoQuality");
             if (autoOpt) {
-                const autoText = t("autoQuality");
-                autoOpt.textContent = autoText;
-                autoOpt.dataset.label = autoText;
+                autoOpt.textContent = t("autoQuality");
+                autoOpt.dataset.label = t("autoQuality");
             }
 
-            const wingetBtn = document.getElementById("installWingetBtn");
-            if (wingetBtn) {
-                wingetBtn.textContent = installingWinget ? t("installingWingetBtn") : t("installWingetBtn");
-            }
-
-            const htmlLang = currentLang === "es-AR" ? "es" : currentLang.split("-")[0];
-            document.documentElement.lang = htmlLang;
-
-            for (const ui of jobElements.values()) {
-                updateJobCardDisplay(ui);
-            }
-
-            updateGifValidationAndEstimate();
+            updatePlaylistSummary();
+            updateGifEstimate();
+            for (const ui of jobs.values()) updateJobCardDisplay(ui);
             renderLog();
         }
 
-        function renderToolsReport(report) {
-            const banner = document.getElementById("toolsBanner");
-            const titleEl = document.getElementById("toolsBannerTitle");
-            const subEl = document.getElementById("toolsBannerSub");
-            const btnEl = document.getElementById("installWingetBtn");
-
-            if (!report || report.all_ready) {
-                missingWingetIds = [];
-                banner.classList.remove("visible");
-                return;
-            }
-
-            const missingNames = (report.items || [])
-                .filter((item) => !item.available)
-                .map((item) => item.name);
-
-            missingWingetIds = Array.isArray(report.missing_winget_ids) ? report.missing_winget_ids : [];
-            titleEl.textContent = `${t("missingToolsPrefix")} ${missingNames.join(", ")}`;
-            subEl.textContent = missingWingetIds.length > 0
-                ? `${t("missingToolsHint")} (${missingWingetIds.join(", ")})`
-                : t("missingToolsHint");
-
-            btnEl.textContent = installingWinget ? t("installingWingetBtn") : t("installWingetBtn");
-            btnEl.disabled = installingWinget || missingWingetIds.length === 0;
-            btnEl.style.display = missingWingetIds.length > 0 ? "inline-flex" : "none";
-            banner.classList.add("visible");
-        }
-
-        async function refreshToolsStatus() {
-            if (!invoke) return;
-            try {
-                const report = await invoke("get_tools_status");
-                renderToolsReport(report);
-            } catch (err) {
-                addLogEntry("error", String(err));
+        function setFormat(fmt) {
+            currentFormat = fmt === "mp3" ? "mp3" : "gif";
+            const mp3Btn = document.getElementById("fmtMp3Btn");
+            const gifBtn = document.getElementById("fmtGifBtn");
+            const gifPanel = document.getElementById("gifPanel");
+            if (currentFormat === "gif") {
+                gifPanel?.classList.remove("hidden");
+                gifBtn.className = "py-2 px-3 rounded-sm bg-surface-elevated border border-border font-label text-label-lg text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5";
+                mp3Btn.className = "py-2 px-3 rounded-sm font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5";
+            } else {
+                gifPanel?.classList.add("hidden");
+                mp3Btn.className = "py-2 px-3 rounded-sm bg-surface-elevated border border-border font-label text-label-lg text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5";
+                gifBtn.className = "py-2 px-3 rounded-sm font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change flex items-center justify-center gap-1.5";
             }
         }
 
-        async function installMissingWithWinget() {
-            if (!invoke || installingWinget || missingWingetIds.length === 0) return;
-
-            const pkgsSnapshot = [...missingWingetIds];
-            const confirmed = await openConfirmModal(
-                `${t("wingetConfirm")}\n${pkgsSnapshot.join(", ")}`,
-                t("installWingetBtn"),
-                t("modalCancelBtn")
-            );
-            if (!confirmed) return;
-
-            installingWinget = true;
-            const btnEl = document.getElementById("installWingetBtn");
-            btnEl.textContent = t("installingWingetBtn");
-            btnEl.disabled = true;
-
-            try {
-                const report = await invoke("install_missing_tools", { wingetIds: pkgsSnapshot });
-                addLogEntry("winget_done");
-                renderToolsReport(report);
-            } catch (err) {
-                const detail = typeof err === "string"
-                    ? err
-                    : (err?.message || JSON.stringify(err));
-                addLogEntry("error", detail || "Error desconocido al ejecutar winget.");
-            } finally {
-                installingWinget = false;
-                btnEl.disabled = false;
-                btnEl.textContent = t("installWingetBtn");
-            }
+        function formatSizeBase1000(mb) {
+            if (mb >= 1_000_000) return `${(mb / 1_000_000).toFixed(2)} TB`;
+            if (mb >= 1000) return `${(mb / 1000).toFixed(2)} GB`;
+            return `${mb.toFixed(1)} MB`;
         }
 
-        async function loadCookiesBrowser() {
-            if (!invoke) return;
-            try {
-                const browser = await invoke("get_cookies_browser");
-                document.getElementById("cookiesBrowserSelect").value = browser || "none";
-            } catch (err) {
-                addLogEntry("error", String(err));
-            }
+        function formatDurationBase60(sec) {
+            const sTotal = Math.max(0, Math.round(sec));
+            if (sTotal < 60) return `${sec.toFixed(1)}s`;
+            const h = Math.floor(sTotal / 3600);
+            const m = Math.floor((sTotal % 3600) / 60);
+            const s = sTotal % 60;
+            if (h > 0) return `${h}h ${m}m${s > 0 ? ` ${s}s` : ""}`;
+            return `${m}m${s > 0 ? ` ${s}s` : ""}`;
         }
 
-        async function saveCookiesBrowser(value) {
-            if (!invoke) return;
-            try {
-                const saved = await invoke("set_cookies_browser", {
-                    browser: value && value !== "none" ? value : null
-                });
-                document.getElementById("cookiesBrowserSelect").value = saved || "none";
-            } catch (err) {
-                addLogEntry("error", String(err));
+        function updateGifEstimate() {
+            const totalEl = document.getElementById("detectedDurationLabel");
+            const estEl = document.getElementById("gifEstimateText");
+            const totalDur = mediaMeta.duration;
+            if (totalEl) {
+                totalEl.textContent = totalDur
+                    ? `${t("detectedDurationPrefix")} ${formatDurationBase60(totalDur)} (${Math.round(totalDur)}s)`
+                    : `${t("detectedDurationPrefix")} —`;
             }
-        }
+            if (!estEl) return;
 
-        function toggleGifPanel() {
-            const fmt = document.getElementById("convFmt").value;
-            const panel = document.getElementById("gifOptionsPanel");
-            panel.classList.toggle("visible", fmt === "gif");
-            if (fmt === "gif") {
-                updateGifValidationAndEstimate();
+            const srcW = mediaMeta.width || 480;
+            const srcH = mediaMeta.height || Math.round(srcW * 9 / 16);
+            const keepAspect = document.getElementById("gifKeepAspect")?.checked;
+            let w = Number(document.getElementById("gifWidth")?.value) || 0;
+            let h = Number(document.getElementById("gifHeight")?.value) || 0;
+
+            if (keepAspect) {
+                if (w > 0 && h === 0) h = Math.max(1, Math.round((w * srcH) / srcW));
+                else if (h > 0 && w === 0) w = Math.max(1, Math.round((h * srcW) / srcH));
             }
-        }
+            if (w <= 0) w = srcW;
+            if (h <= 0) h = srcH;
 
-        function toggleQualityState() {
-            const isMp3 = document.getElementById("dlMp3").checked;
-            document.getElementById("dlQuality").disabled = isMp3;
+            const fps = Math.min(240, Math.max(1, Number(document.getElementById("gifFps")?.value) || 12));
+            const start = Math.max(0, Number(document.getElementById("gifStartSec")?.value) || 0);
+            const fallbackTotal = totalDur || 6;
+            const remaining = Math.max(0.1, fallbackTotal - Math.min(fallbackTotal, start));
+            const durEl = document.getElementById("gifDurationSec");
+            const rawDur = durEl?.value !== "" ? Number(durEl?.value) : remaining;
+            const dur = Math.max(0.1, totalDur ? Math.min(remaining, rawDur || remaining) : (rawDur || 6));
+
+            const estMb = Math.max(0.1, (w * h * fps * dur * 0.08) / (1000 * 1000));
+            const sizeStr = formatSizeBase1000(estMb);
+            const durStr = dur >= 60 ? `~${formatDurationBase60(dur)} / ${dur.toFixed(1)}s` : `~${dur.toFixed(1)}s`;
+            estEl.textContent = t("estSummary", { size: sizeStr, w, h, fps, dur: durStr });
         }
 
         function probeMediaFromFileObject(file) {
@@ -1924,16 +646,15 @@
             const vid = document.createElement("video");
             vid.preload = "metadata";
             vid.onloadedmetadata = () => {
-                const w = vid.videoWidth || null;
-                const h = vid.videoHeight || null;
-                const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : null;
-                mediaMeta = { width: w, height: h, duration: dur };
+                mediaMeta = {
+                    width: vid.videoWidth || null,
+                    height: vid.videoHeight || null,
+                    duration: Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : null,
+                };
                 URL.revokeObjectURL(url);
-                updateGifValidationAndEstimate();
+                updateGifEstimate();
             };
-            vid.onerror = () => {
-                URL.revokeObjectURL(url);
-            };
+            vid.onerror = () => URL.revokeObjectURL(url);
             vid.src = url;
         }
 
@@ -1943,7 +664,7 @@
                 const rawPath = document.getElementById("convInput").value.trim().replace(/^["']|["']$/g, "");
                 if (!rawPath) {
                     mediaMeta = { width: null, height: null, duration: null };
-                    updateGifValidationAndEstimate();
+                    updateGifEstimate();
                     return;
                 }
                 if (window.__TAURI__?.core?.convertFileSrc) {
@@ -1951,156 +672,16 @@
                     const vid = document.createElement("video");
                     vid.preload = "metadata";
                     vid.onloadedmetadata = () => {
-                        const w = vid.videoWidth || null;
-                        const h = vid.videoHeight || null;
-                        const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : null;
-                        mediaMeta = { width: w, height: h, duration: dur };
-                        updateGifValidationAndEstimate();
+                        mediaMeta = {
+                            width: vid.videoWidth || null,
+                            height: vid.videoHeight || null,
+                            duration: Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : null,
+                        };
+                        updateGifEstimate();
                     };
-                    vid.onerror = () => { };
                     vid.src = src;
                 }
             }, 180);
-        }
-
-        function parseOptionalFloat(id) {
-            const raw = document.getElementById(id).value.trim().replace(",", ".");
-            if (!raw) return null;
-            const num = Number(raw);
-            return Number.isFinite(num) ? num : NaN;
-        }
-
-        function onGifDimensionInput(changedAxis) {
-            const keepAspect = document.getElementById("keepAspectCheck").checked;
-            const heightEl = document.getElementById("gifHeight");
-            const wVal = parseOptionalFloat("gifWidth");
-
-            if (keepAspect && mediaMeta.width && mediaMeta.height) {
-                if (changedAxis === "width" && Number.isFinite(wVal) && wVal > 0 && document.getElementById("gifHeight").value === "") {
-                    heightEl.dataset.autoCalc = "1";
-                }
-            }
-
-            updateGifValidationAndEstimate();
-        }
-
-        function onKeepAspectChange() {
-            updateGifValidationAndEstimate();
-        }
-
-        function resolveDimensionsForPreview(rawW, rawH, keepAspect) {
-            let effW = rawW;
-            let effH = rawH;
-
-            if (keepAspect && mediaMeta.width && mediaMeta.height) {
-                const ratio = mediaMeta.width / mediaMeta.height;
-                if (rawW && rawW > 0 && (!rawH || rawH <= 0)) {
-                    effH = Math.max(1, Math.round(rawW / ratio));
-                } else if (rawH && rawH > 0 && (!rawW || rawW <= 0)) {
-                    effW = Math.max(1, Math.round(rawH * ratio));
-                }
-            }
-
-            const finalW = (effW && effW > 0) ? effW : (mediaMeta.width || FALLBACK_GIF_WIDTH);
-            const finalH = (effH && effH > 0)
-                ? effH
-                : (mediaMeta.height ? Math.max(1, Math.round(finalW / (mediaMeta.width / mediaMeta.height))) : Math.max(1, Math.round(finalW * 0.5625)));
-
-            return { finalW, finalH };
-        }
-
-        function validateGifInputs() {
-            const widthEl = document.getElementById("gifWidth");
-            const heightEl = document.getElementById("gifHeight");
-            const fpsEl = document.getElementById("gifFps");
-            const startEl = document.getElementById("gifStart");
-            const durEl = document.getElementById("gifDuration");
-
-            for (const el of [widthEl, heightEl, fpsEl, startEl, durEl]) {
-                el.classList.remove("invalid");
-            }
-
-            const rawW = parseOptionalFloat("gifWidth");
-            const rawH = parseOptionalFloat("gifHeight");
-            const rawFps = parseOptionalFloat("gifFps");
-            const rawStart = parseOptionalFloat("gifStart");
-            const rawDur = parseOptionalFloat("gifDuration");
-
-            if ((rawW !== null && (!Number.isFinite(rawW) || rawW <= 0)) ||
-                (rawH !== null && (!Number.isFinite(rawH) || rawH <= 0))) {
-                if (rawW !== null && (!Number.isFinite(rawW) || rawW <= 0)) widthEl.classList.add("invalid");
-                if (rawH !== null && (!Number.isFinite(rawH) || rawH <= 0)) heightEl.classList.add("invalid");
-                return { valid: false, errorKey: "errPositiveDim", rawW, rawH, rawFps, rawStart, rawDur };
-            }
-
-            if (rawFps !== null && (!Number.isFinite(rawFps) || rawFps <= 0 || rawFps > MAX_GIF_FPS)) {
-                fpsEl.classList.add("invalid");
-                return { valid: false, errorKey: "errFpsRange", rawW, rawH, rawFps, rawStart, rawDur };
-            }
-
-            if (rawStart !== null && (!Number.isFinite(rawStart) || rawStart < 0)) {
-                startEl.classList.add("invalid");
-                return { valid: false, errorKey: "errStartNegative", rawW, rawH, rawFps, rawStart, rawDur };
-            }
-
-            if (rawDur !== null && (!Number.isFinite(rawDur) || rawDur <= 0)) {
-                durEl.classList.add("invalid");
-                return { valid: false, errorKey: "errDurationPositive", rawW, rawH, rawFps, rawStart, rawDur };
-            }
-
-            return { valid: true, rawW, rawH, rawFps, rawStart, rawDur };
-        }
-
-        function updateGifValidationAndEstimate() {
-            const noticeEl = document.getElementById("gifNotice");
-            if (!noticeEl) return;
-
-            const state = validateGifInputs();
-            noticeEl.className = "gif-notice";
-
-            if (!state.valid) {
-                noticeEl.classList.add("error");
-                noticeEl.textContent = t(state.errorKey);
-                return;
-            }
-
-            const keepAspect = document.getElementById("keepAspectCheck").checked;
-            const effFps = state.rawFps !== null ? state.rawFps : DEFAULT_GIF_FPS;
-            const { finalW, finalH } = resolveDimensionsForPreview(state.rawW, state.rawH, keepAspect);
-
-            let effectiveDur = state.rawDur;
-            if (effectiveDur === null && mediaMeta.duration) {
-                const startOffset = state.rawStart && state.rawStart > 0 ? state.rawStart : 0;
-                effectiveDur = Math.max(0.5, mediaMeta.duration - startOffset);
-            }
-
-            const frames = effectiveDur ? effectiveDur * effFps : 10 * effFps;
-            const pixelsPerFrame = finalW * finalH;
-            const estBytes = frames * pixelsPerFrame * 0.32;
-            const estMb = Math.max(0.1, estBytes / (1024 * 1024));
-            const sizeStr = estMb >= 100 ? estMb.toFixed(0) : estMb.toFixed(1);
-
-            const isHeavy = estMb >= 15 || effFps > 20 || (finalW * finalH) > (960 * 540);
-
-            if (isHeavy) {
-                noticeEl.classList.add("warn");
-                noticeEl.textContent = t("warnLargeGif", { size: sizeStr });
-            } else if (effectiveDur) {
-                noticeEl.classList.add("info");
-                noticeEl.textContent = t("estSummary", {
-                    size: sizeStr,
-                    w: Math.round(finalW),
-                    h: Math.round(finalH),
-                    fps: effFps,
-                    dur: effectiveDur.toFixed(1)
-                });
-            } else {
-                noticeEl.classList.add("info");
-                noticeEl.textContent = t("estUnknown", {
-                    size: sizeStr,
-                    fps: effFps
-                });
-            }
         }
 
         async function browseFile() {
@@ -2111,221 +692,171 @@
                     document.getElementById("convInput").value = selected;
                     probeSelectedMedia();
                 }
-            } catch (err) {
-                addLogEntry("error", String(err));
-            }
-        }
-
-        function setDroppedFilePath(filePath) {
-            if (!filePath) return;
-            const cleaned = String(filePath).trim().replace(/^["']|["']$/g, "");
-            if (cleaned) {
-                document.getElementById("convInput").value = cleaned;
-                probeSelectedMedia();
-            }
+            } catch (err) { addLogEntry("error", String(err)); }
         }
 
         function setupDragAndDrop() {
             const card = document.getElementById("convertCard");
             const input = document.getElementById("convInput");
-            const targets = [card, input].filter(Boolean);
-
-            for (const el of targets) {
-                el.addEventListener("dragenter", (e) => {
-                    e.preventDefault();
-                    card?.classList.add("drag-over");
-                    input?.classList.add("drag-over");
-                });
-
-                el.addEventListener("dragover", (e) => {
-                    e.preventDefault();
-                    card?.classList.add("drag-over");
-                    input?.classList.add("drag-over");
-                });
-
-                el.addEventListener("dragleave", (e) => {
-                    if (!card?.contains(e.relatedTarget)) {
-                        card?.classList.remove("drag-over");
-                        input?.classList.remove("drag-over");
-                    }
-                });
-
+            [card, input].filter(Boolean).forEach((el) => {
+                el.addEventListener("dragover", (e) => { e.preventDefault(); card?.classList.add("border-accent"); });
+                el.addEventListener("dragleave", () => card?.classList.remove("border-accent"));
                 el.addEventListener("drop", (e) => {
                     e.preventDefault();
-                    card?.classList.remove("drag-over");
-                    input?.classList.remove("drag-over");
-
-                    const files = e.dataTransfer?.files;
-                    if (files && files.length > 0) {
-                        const dropped = files[0];
-                        probeMediaFromFileObject(dropped);
-                        if (dropped.path) {
-                            setDroppedFilePath(dropped.path);
-                        } else if (dropped.name) {
-                            setDroppedFilePath(dropped.name);
-                        }
+                    card?.classList.remove("border-accent");
+                    const f = e.dataTransfer?.files?.[0];
+                    if (f) {
+                        probeMediaFromFileObject(f);
+                        if (f.path) { input.value = f.path; probeSelectedMedia(); }
                     }
                 });
-            }
-
+            });
             if (listen) {
-                listen("tauri://drag-enter", () => {
-                    card?.classList.add("drag-over");
-                });
-                listen("tauri://drag-leave", () => {
-                    card?.classList.remove("drag-over");
-                    input?.classList.remove("drag-over");
-                });
+                listen("tauri://drag-enter", () => card?.classList.add("border-accent"));
+                listen("tauri://drag-leave", () => card?.classList.remove("border-accent"));
                 listen("tauri://drag-drop", (ev) => {
-                    card?.classList.remove("drag-over");
-                    input?.classList.remove("drag-over");
-                    const paths = ev.payload?.paths;
-                    if (Array.isArray(paths) && paths.length > 0) {
-                        setDroppedFilePath(paths[0]);
-                    }
+                    card?.classList.remove("border-accent");
+                    const p = ev.payload?.paths?.[0];
+                    if (p) { input.value = p; probeSelectedMedia(); }
                 });
             }
         }
 
-        function ensureJobCard(jobId) {
-            if (jobElements.has(jobId)) return jobElements.get(jobId);
-
-            const card = document.createElement("div");
-            card.className = "job-item";
-
-            const header = document.createElement("div");
-            header.className = "job-header";
-
-            const title = document.createElement("span");
-            title.className = "job-title";
-
-            const metaGroup = document.createElement("div");
-            metaGroup.className = "job-meta-group";
-
-            const meta = document.createElement("span");
-            meta.className = "job-meta";
-            meta.textContent = "0%";
-
-            const cancelBtn = document.createElement("button");
-            cancelBtn.type = "button";
-            cancelBtn.className = "cancel-job-btn";
-            cancelBtn.textContent = t("cancelBtn");
-            cancelBtn.addEventListener("click", () => cancelJobById(jobId));
-
-            const track = document.createElement("div");
-            track.className = "progress-track";
-
-            const fill = document.createElement("div");
-            fill.className = "progress-fill";
-
-            metaGroup.appendChild(meta);
-            metaGroup.appendChild(cancelBtn);
-            header.appendChild(title);
-            header.appendChild(metaGroup);
-            track.appendChild(fill);
-            card.appendChild(header);
-            card.appendChild(track);
-            jobsListEl.prepend(card);
-
-            const entry = {
-                jobId,
-                card,
-                title,
-                meta,
-                cancelBtn,
-                fill,
-                state: "Queued",
-                stage: "",
-                percent: 0,
-                speed: "--",
-                eta: "--",
-                mediaTitle: null,
-                quality: null,
-                isMp3: false,
-                outputPath: "",
-                error: ""
-            };
-            jobElements.set(jobId, entry);
-            updateJobCardDisplay(entry);
-            return entry;
+        async function startConvert() {
+            if (!invoke) return;
+            const input = document.getElementById("convInput").value.trim().replace(/^["']|["']$/g, "");
+            if (!input) return;
+            try {
+                let id;
+                if (currentFormat === "gif") {
+                    const rawW = document.getElementById("gifWidth").value ? Number(document.getElementById("gifWidth").value) : null;
+                    const rawH = document.getElementById("gifHeight").value ? Number(document.getElementById("gifHeight").value) : null;
+                    const rawFps = Math.min(240, Math.max(1, Number(document.getElementById("gifFps").value) || 12));
+                    const rawStart = document.getElementById("gifStartSec").value !== "" ? Number(document.getElementById("gifStartSec").value) : 0;
+                    const rawDur = document.getElementById("gifDurationSec").value !== "" ? Number(document.getElementById("gifDurationSec").value) : null;
+                    id = await invoke("enqueue_gif", {
+                        input, fps: rawFps, width: rawW, height: rawH, startSec: rawStart, durationSec: rawDur
+                    });
+                } else {
+                    id = await invoke("enqueue_mp3", { input, bitrateKbps: 192 });
+                }
+                ensureJobCard(id);
+                addLogEntry("enqueued", String(id));
+            } catch (err) { addLogEntry("error", String(err)); }
         }
 
-        function renderJobTitle(ui, actionText) {
-            const base = ui.mediaTitle || ui.jobId.slice(0, 8);
-            const badgeText = ui.isMp3 ? "MP3" : (ui.quality || null);
-            ui.title.innerHTML = "";
-            ui.title.appendChild(document.createTextNode(`${actionText} · ${base}`));
-            if (badgeText) {
-                const badge = document.createElement("span");
-                badge.className = "badge-q";
-                badge.textContent = badgeText;
-                ui.title.appendChild(badge);
+        // --- Playlist / Mix sync ---
+        function isPlaylistOrMixUrl(raw) {
+            const u = (raw || "").trim();
+            return /[?&](list|index)=/i.test(u) || /\/playlist\b/i.test(u);
+        }
+
+        function parsePlaylistRanges(raw) {
+            const result = new Set();
+            for (const token of (raw || "").split(/[,;]+/)) {
+                const part = token.trim();
+                if (!part) continue;
+                const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+                if (m) {
+                    const lo = Math.min(Number(m[1]), Number(m[2]));
+                    const hi = Math.max(Number(m[1]), Number(m[2]));
+                    for (let i = lo; i <= hi; i++) if (i >= 1) result.add(i);
+                } else {
+                    const n = Number(part);
+                    if (Number.isInteger(n) && n >= 1) result.add(n);
+                }
             }
+            return Array.from(result).sort((a, b) => a - b);
         }
 
-        function handleJobEvent(evPayload) {
-            if (!evPayload || !evPayload.status || !evPayload.payload) return;
-            const { status, payload } = evPayload;
-            const jobId = payload.job_id;
-            if (!jobId) return;
-
-            const ui = ensureJobCard(jobId);
-
-            if (status === "Queued") {
-                ui.state = "Queued";
-                ui.percent = 0;
-            } else if (status === "Metadata") {
-                ui.state = "Metadata";
-                ui.mediaTitle = payload.title || null;
-                ui.quality = payload.quality || null;
-                ui.isMp3 = Boolean(payload.is_mp3);
-            } else if (status === "Downloading") {
-                ui.state = "Downloading";
-                ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
-                ui.speed = payload.speed || "--";
-                ui.eta = payload.eta || "--";
-            } else if (status === "Converting") {
-                ui.state = "Converting";
-                ui.stage = payload.stage || "";
-                ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
-            } else if (status === "Completed") {
-                ui.state = "Completed";
-                ui.percent = 100;
-                ui.outputPath = payload.output_path || "";
-            } else if (status === "Cancelled") {
-                ui.state = "Cancelled";
-            } else if (status === "Failed") {
-                ui.state = "Failed";
-                ui.error = payload.error || "";
-            }
-
-            updateJobCardDisplay(ui);
+        function updatePlaylistSummary() {
+            const sumEl = document.getElementById("playlistSummaryText");
+            const listEl = document.getElementById("playlistTrackList");
+            if (!sumEl || !listEl) return;
+            const checked = listEl.querySelectorAll('input[type="checkbox"]:checked').length;
+            sumEl.textContent = t("playlistTracksSummary", { checked, total: inspectedPlaylistEntries.length });
         }
 
-        function handleWingetProgress(evPayload) {
-            if (!evPayload || !evPayload.pkg_id || !evPayload.stage) return;
-            const vars = {
-                pkg: evPayload.pkg_id,
-                idx: evPayload.index ?? "",
-                total: evPayload.total ?? ""
-            };
-            if (evPayload.stage === "installing") {
-                addLogEntry("winget_pkg_installing", "", vars);
-            } else if (evPayload.stage === "installed") {
-                addLogEntry("winget_pkg_installed", "", vars);
-            } else if (evPayload.stage === "already_satisfied") {
-                addLogEntry("winget_pkg_already_satisfied", "", vars);
-            }
-        }
-
-        if (listen) {
-            listen("nexora:job-event", (ev) => {
-                handleJobEvent(ev.payload);
-                addLogEntry("event", ev.payload);
+        function syncCheckboxesFromInput() {
+            const listEl = document.getElementById("playlistTrackList");
+            const inputEl = document.getElementById("dlPlaylistItems");
+            if (!listEl || !inputEl || inspectedPlaylistEntries.length === 0) return;
+            const set = new Set(parsePlaylistRanges(inputEl.value));
+            listEl.querySelectorAll('input[type="checkbox"][data-track-index]').forEach((cb) => {
+                cb.checked = set.has(Number(cb.dataset.trackIndex));
             });
-            listen("nexora:winget-progress", (ev) => {
-                handleWingetProgress(ev.payload);
+            updatePlaylistSummary();
+        }
+
+        function syncInputFromCheckboxes() {
+            const listEl = document.getElementById("playlistTrackList");
+            const inputEl = document.getElementById("dlPlaylistItems");
+            if (!listEl || !inputEl) return;
+            const selected = [];
+            listEl.querySelectorAll('input[type="checkbox"][data-track-index]').forEach((cb) => {
+                if (cb.checked) selected.push(Number(cb.dataset.trackIndex));
             });
+            inputEl.value = selected.join(", ");
+            updatePlaylistSummary();
+        }
+
+        function toggleAllPlaylistTracks() {
+            const listEl = document.getElementById("playlistTrackList");
+            if (!listEl) return;
+            const boxes = Array.from(listEl.querySelectorAll('input[type="checkbox"][data-track-index]'));
+            const all = boxes.length > 0 && boxes.every((b) => b.checked);
+            boxes.forEach((b) => { b.checked = !all; });
+            syncInputFromCheckboxes();
+        }
+
+        function renderPlaylistPanel(entries) {
+            inspectedPlaylistEntries = Array.isArray(entries) ? entries : [];
+            const panel = document.getElementById("playlistPanel");
+            const listEl = document.getElementById("playlistTrackList");
+            const inputEl = document.getElementById("dlPlaylistItems");
+            if (!panel || !listEl) return;
+
+            if (inspectedPlaylistEntries.length <= 1) {
+                panel.classList.add("hidden");
+                listEl.innerHTML = "";
+                return;
+            }
+
+            listEl.innerHTML = "";
+            const pre = new Set(parsePlaylistRanges(inputEl?.value || ""));
+            for (const item of inspectedPlaylistEntries) {
+                const row = document.createElement("label");
+                row.className = "flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-ground/60 cursor-pointer";
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.dataset.trackIndex = String(item.index);
+                cb.checked = pre.size > 0 ? pre.has(item.index) : true;
+                cb.className = "rounded-sm bg-ground border-border text-accent focus:ring-accent shrink-0";
+                cb.addEventListener("change", syncInputFromCheckboxes);
+
+                const num = document.createElement("span");
+                num.className = "font-mono text-mono-sm text-muted tabular-nums shrink-0";
+                num.textContent = `#${item.index}`;
+
+                const title = document.createElement("span");
+                title.className = "font-body text-body-md text-on-surface truncate";
+                title.textContent = item.title || `Track ${item.index}`;
+
+                row.append(cb, num, title);
+                listEl.appendChild(row);
+            }
+            if (pre.size === 0) syncInputFromCheckboxes();
+            else updatePlaylistSummary();
+            panel.classList.remove("hidden");
+        }
+
+        function syncPlaylistInputState() {
+            const inputEl = document.getElementById("dlPlaylistItems");
+            const url = document.getElementById("dlUrl")?.value || "";
+            if (!inputEl) return;
+            const hasList = isPlaylistOrMixUrl(url);
+            inputEl.disabled = !hasList;
+            if (!hasList) renderPlaylistPanel([]);
         }
 
         async function loadQualities() {
@@ -2333,17 +864,25 @@
             const url = document.getElementById("dlUrl").value.trim().replace(/^["']|["']$/g, "");
             if (!url) return;
 
+            const btn = document.getElementById("qualitiesBtn");
+            const btnTxt = document.getElementById("qualitiesBtnText");
             const sel = document.getElementById("dlQuality");
-            const autoText = t("autoQuality");
-            sel.innerHTML = `<option value="" data-label="${autoText}">${autoText}</option>`;
+            const reqId = ++qualitiesReqSeq;
+
+            btn.disabled = true;
+            btnTxt.textContent = t("loadingBtnText");
+            sel.innerHTML = `<option value="" data-label="${t("autoQuality")}">${t("autoQuality")}</option>`;
 
             try {
                 const playlistPromise = invoke("inspect_url_playlist", { url }).catch(() => null);
                 const list = await invoke("inspect_url_qualities", { url });
                 const plInfo = await playlistPromise;
+                if (reqId !== qualitiesReqSeq) return;
 
-                detectedPlaylistForUrl = Boolean(plInfo && Array.isArray(plInfo.entries) && plInfo.entries.length > 1);
-                syncPlaylistInputState();
+                const hasEntries = Boolean(plInfo && Array.isArray(plInfo.entries) && plInfo.entries.length > 1);
+                const inputEl = document.getElementById("dlPlaylistItems");
+                if (inputEl) inputEl.disabled = !(isPlaylistOrMixUrl(url) || hasEntries);
+                renderPlaylistPanel(hasEntries ? plInfo.entries : []);
 
                 if (!Array.isArray(list) || list.length === 0) {
                     addLogEntry("no_qualities");
@@ -2359,55 +898,61 @@
                 addLogEntry("qualities_loaded", list.map((x) => x.label).join(", "));
             } catch (err) {
                 addLogEntry("error", String(err));
-            }
-        }
-
-        function parsePlaylistItems(rawText) {
-            if (!rawText) return null;
-            const parts = rawText.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
-            const indices = [];
-            for (const part of parts) {
-                const n = Number(part);
-                if (Number.isInteger(n) && n >= 1) {
-                    indices.push(n);
+            } finally {
+                if (reqId === qualitiesReqSeq) {
+                    btn.disabled = false;
+                    btnTxt.textContent = t("qualitiesBtnText");
                 }
             }
-            return indices.length > 0 ? indices : null;
         }
 
-        async function startConvert() {
+        function toggleQualityState() {
+            const isMp3 = document.getElementById("dlMp3Checkbox").checked;
+            document.getElementById("dlQuality").disabled = isMp3;
+        }
+
+        async function startDownload() {
             if (!invoke) return;
-            try {
-                const input = document.getElementById("convInput").value.trim().replace(/^["']|["']$/g, "");
-                if (!input) return;
-                const fmt = document.getElementById("convFmt").value;
-                let id;
-                if (fmt === "gif") {
-                    const state = validateGifInputs();
-                    updateGifValidationAndEstimate();
-                    if (!state.valid) {
-                        addLogEntry("error", t(state.errorKey));
-                        return;
-                    }
-                    const keepAspect = document.getElementById("keepAspectCheck").checked;
-                    const { finalW, finalH } = resolveDimensionsForPreview(state.rawW, state.rawH, keepAspect);
-                    const widthToSend = state.rawW !== null ? Math.round(state.rawW) : Math.round(finalW);
-                    const heightToSend = state.rawH !== null ? Math.round(state.rawH) : (keepAspect ? null : Math.round(finalH));
-                    const fpsToSend = state.rawFps !== null ? Math.round(state.rawFps) : DEFAULT_GIF_FPS;
+            const url = document.getElementById("dlUrl").value.trim().replace(/^["']|["']$/g, "");
+            if (!url) return;
 
-                    id = await invoke("enqueue_gif", {
-                        input,
-                        fps: fpsToSend,
-                        width: widthToSend,
-                        height: heightToSend,
-                        startSec: state.rawStart,
-                        durationSec: state.rawDur,
-                    });
+            try {
+                const convertToMp3 = document.getElementById("dlMp3Checkbox").checked;
+                const sel = document.getElementById("dlQuality");
+                const selectedOpt = sel.options[sel.selectedIndex];
+                const qualityLabel = convertToMp3 ? "MP3" : (selectedOpt?.dataset?.label || t("autoQuality"));
+                const qualitySelector = convertToMp3 || !sel.value ? null : sel.value;
+
+                const plInput = document.getElementById("dlPlaylistItems");
+                const playlistItems = plInput && !plInput.disabled && plInput.value.trim()
+                    ? parsePlaylistRanges(plInput.value)
+                    : null;
+
+                if (playlistItems && playlistItems.length > 1) {
+                    for (const idx of playlistItems) {
+                        const matched = inspectedPlaylistEntries.find((e) => e.index === idx);
+                        const targetUrl = matched?.url || url;
+                        const id = await invoke("enqueue_download", {
+                            url: targetUrl,
+                            convertToMp3,
+                            qualityLabel,
+                            qualitySelector,
+                            playlistItems: matched?.url ? null : [idx],
+                        });
+                        const entry = ensureJobCard(id);
+                        if (matched?.title) {
+                            entry.mediaTitle = `#${idx} · ${matched.title}`;
+                            updateJobCardDisplay(entry);
+                        }
+                        addLogEntry("enqueued", String(id));
+                    }
                 } else {
-                    id = await invoke("enqueue_mp3", { input, bitrateKbps: 192 });
+                    const id = await invoke("enqueue_download", {
+                        url, convertToMp3, qualityLabel, qualitySelector, playlistItems
+                    });
+                    ensureJobCard(id);
+                    addLogEntry("enqueued", String(id));
                 }
-                ensureJobCard(id);
-                addLogEntry("enqueued", String(id));
             } catch (err) {
                 addLogEntry("error", String(err));
             }
@@ -2415,58 +960,244 @@
 
         async function loadDownloadDir() {
             if (!invoke) return;
-            try {
-                const dir = await invoke("get_download_dir");
-                document.getElementById("dlDir").value = dir;
-            } catch (err) {
-                addLogEntry("error", String(err));
-            }
+            try { document.getElementById("dlDir").value = await invoke("get_download_dir"); }
+            catch (err) { addLogEntry("error", String(err)); }
         }
 
         async function changeDownloadDir() {
             if (!invoke) return;
             try {
                 const dir = await invoke("pick_download_dir");
-                if (dir) {
-                    document.getElementById("dlDir").value = dir;
+                if (dir) document.getElementById("dlDir").value = dir;
+            } catch (err) { addLogEntry("error", String(err)); }
+        }
+
+        async function loadCookiesBrowser() {
+            if (!invoke) return;
+            try { document.getElementById("cookiesBrowserSelect").value = (await invoke("get_cookies_browser")) || "none"; }
+            catch (err) { addLogEntry("error", String(err)); }
+        }
+
+        async function saveCookiesBrowser(value) {
+            if (!invoke) return;
+            try {
+                const saved = await invoke("set_cookies_browser", { browser: value && value !== "none" ? value : null });
+                document.getElementById("cookiesBrowserSelect").value = saved || "none";
+            } catch (err) { addLogEntry("error", String(err)); }
+        }
+
+        async function refreshToolsStatus() {
+            if (!invoke) return;
+            try {
+                const report = await invoke("get_tools_status");
+                const banner = document.getElementById("toolsBanner");
+                if (!report || report.all_ready) {
+                    missingWingetIds = [];
+                    banner.classList.add("hidden");
+                    banner.classList.remove("flex");
+                    return;
                 }
-            } catch (err) {
-                addLogEntry("error", String(err));
+                const missingNames = (report.items || []).filter((i) => !i.available).map((i) => i.name);
+                missingWingetIds = Array.isArray(report.missing_winget_ids) ? report.missing_winget_ids : [];
+                document.getElementById("toolsBannerTitle").textContent = `${t("missingToolsPrefix")} ${missingNames.join(", ")}`;
+                document.getElementById("toolsBannerSub").textContent = missingWingetIds.length > 0
+                    ? `${t("missingToolsHint")} (${missingWingetIds.join(", ")})`
+                    : t("missingToolsHint");
+                const btn = document.getElementById("installWingetBtn");
+                btn.textContent = installingWinget ? t("installingWingetBtn") : t("installWingetBtn");
+                btn.style.display = missingWingetIds.length > 0 ? "inline-flex" : "none";
+                banner.classList.remove("hidden");
+                banner.classList.add("flex");
+            } catch (err) { addLogEntry("error", String(err)); }
+        }
+
+        async function installMissingWithWinget() {
+            if (!invoke || installingWinget || missingWingetIds.length === 0) return;
+            const pkgs = [...missingWingetIds];
+            const confirmed = await openConfirmModal(`${t("wingetConfirm")}\n${pkgs.join(", ")}`, t("installWingetBtn"), t("modalCancelBtn"));
+            if (!confirmed) return;
+            installingWinget = true;
+            const btn = document.getElementById("installWingetBtn");
+            btn.textContent = t("installingWingetBtn");
+            btn.disabled = true;
+            try {
+                await invoke("install_missing_tools", { wingetIds: pkgs });
+                addLogEntry("winget_done");
+                await refreshToolsStatus();
+            } catch (err) { addLogEntry("error", String(err)); }
+            finally {
+                installingWinget = false;
+                btn.disabled = false;
+                btn.textContent = t("installWingetBtn");
             }
         }
 
-        async function startDownload() {
-            if (!invoke) return;
-            try {
-                const url = document.getElementById("dlUrl").value.trim().replace(/^["']|["']$/g, "");
-                if (!url) return;
-                const convertToMp3 = document.getElementById("dlMp3").checked;
-                const sel = document.getElementById("dlQuality");
-                const rawSelector = sel.value;
-                const selectedOpt = sel.options[sel.selectedIndex];
-                const qualityLabel = convertToMp3 ? "MP3" : (selectedOpt?.dataset?.label || t("autoQuality"));
-                const qualitySelector = convertToMp3 || !rawSelector ? null : rawSelector;
-                const playlistInputEl = document.getElementById("playlistItemsInput");
-                const playlistItems = !playlistInputEl.disabled
-                    ? parsePlaylistItems(playlistInputEl.value)
-                    : null;
-                const id = await invoke("enqueue_download", {
-                    url,
-                    convertToMp3,
-                    qualityLabel,
-                    qualitySelector,
-                    playlistItems,
-                });
-                ensureJobCard(id);
-                addLogEntry("enqueued", String(id));
-            } catch (err) {
-                addLogEntry("error", String(err));
+        function openConfirmModal(message, confirmLabel = null, cancelLabel = null) {
+            const modal = document.getElementById("clearModal");
+            const card = modal?.querySelector(".clear-modal-card");
+            document.getElementById("modalDescText").textContent = message;
+            document.getElementById("modalCancelBtn").textContent = cancelLabel || t("modalCancelBtn");
+            document.getElementById("modalConfirmBtnText").textContent = confirmLabel || t("modalConfirmBtn");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            requestAnimationFrame(() => {
+                modal.classList.remove("opacity-0");
+                card?.classList.remove("opacity-0", "scale-95");
+            });
+            return new Promise((resolve) => { pendingModalResolve = resolve; });
+        }
+
+        function closeConfirmModal(result = false) {
+            const modal = document.getElementById("clearModal");
+            const card = modal?.querySelector(".clear-modal-card");
+            modal.classList.add("opacity-0");
+            card?.classList.add("opacity-0", "scale-95");
+            setTimeout(() => { modal.classList.add("hidden"); modal.classList.remove("flex"); }, 180);
+            if (pendingModalResolve) { const r = pendingModalResolve; pendingModalResolve = null; r(result); }
+        }
+
+        function openClearModal() {
+            openConfirmModal(t("clearConfirm")).then((ok) => {
+                if (ok) {
+                    jobs.clear();
+                    jobsListEl.innerHTML = "";
+                    if (jobsCountEl) jobsCountEl.textContent = "0";
+                    logEntries.length = 0;
+                    addLogEntry("ready");
+                }
+            });
+        }
+
+        function ensureJobCard(jobId) {
+            if (jobs.has(jobId)) return jobs.get(jobId);
+            const card = document.createElement("article");
+            card.className = "bg-surface border border-border rounded-md px-gutter-md py-3 flex flex-col gap-2";
+            card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="job-icon material-symbols-outlined text-[18px] text-accent">schedule</span>
+            <span class="job-title font-title text-title-sm text-on-surface truncate"></span>
+            <span class="job-badge hidden font-label text-label-sm text-on-surface bg-surface-elevated border border-border px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"></span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="job-meta font-mono text-mono-sm text-muted tabular-nums">0%</span>
+            <button type="button" class="job-cancel px-2.5 py-1 rounded-sm bg-surface-elevated hover:border-error border border-border font-label text-label-sm text-muted hover:text-error transition-colors duration-state-change"></button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
+          <div class="job-fill h-full bg-accent rounded-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+      `;
+            const entry = {
+                jobId, card,
+                icon: card.querySelector(".job-icon"),
+                title: card.querySelector(".job-title"),
+                badge: card.querySelector(".job-badge"),
+                meta: card.querySelector(".job-meta"),
+                cancelBtn: card.querySelector(".job-cancel"),
+                fill: card.querySelector(".job-fill"),
+                state: "Queued", stage: "", percent: 0, speed: "--", eta: "--",
+                mediaTitle: null, quality: null, isMp3: false, outputPath: "", error: ""
+            };
+            entry.cancelBtn.addEventListener("click", () => invoke && invoke("cancel_job", { jobId }));
+            jobsListEl.prepend(card);
+            jobs.set(jobId, entry);
+            if (jobsCountEl) jobsCountEl.textContent = String(jobs.size);
+            updateJobCardDisplay(entry);
+            return entry;
+        }
+
+        function updateJobCardDisplay(ui) {
+            const shortId = ui.jobId.slice(0, 8);
+            const isTerminal = ui.state === "Completed" || ui.state === "Failed" || ui.state === "Cancelled";
+            ui.cancelBtn.textContent = t("cancelBtn");
+            ui.cancelBtn.classList.toggle("hidden", isTerminal);
+
+            const badgeText = ui.isMp3 ? "MP3" : ui.quality;
+            if (badgeText) {
+                ui.badge.textContent = badgeText;
+                ui.badge.classList.remove("hidden");
             }
+
+            if (ui.state === "Queued") {
+                ui.title.textContent = `${t("queued")} · ${ui.mediaTitle || shortId}`;
+                ui.meta.textContent = "0%";
+            } else if (ui.state === "Metadata") {
+                const prep = ui.isMp3 ? t("preparingMp3") : t("preparingVideo");
+                ui.title.textContent = `${prep} · ${ui.mediaTitle || shortId}`;
+            } else if (ui.state === "Downloading") {
+                const dl = ui.isMp3 ? t("downloadingMp3") : t("downloading");
+                ui.icon.textContent = "downloading";
+                ui.title.textContent = `${dl} · ${ui.mediaTitle || shortId}`;
+                ui.fill.style.width = `${ui.percent}%`;
+                ui.meta.textContent = `${ui.percent.toFixed(0)}%${ui.speed !== "--" ? ` · ${ui.speed}` : ""}`;
+            } else if (ui.state === "Converting") {
+                ui.icon.textContent = "autorenew";
+                ui.title.textContent = `${translateStage(ui.stage) || t("converting")} · ${ui.mediaTitle || shortId}`;
+                ui.fill.style.width = `${ui.percent}%`;
+                ui.meta.textContent = `${ui.percent.toFixed(0)}%`;
+            } else if (ui.state === "Completed") {
+                ui.icon.textContent = "check_circle";
+                ui.icon.classList.replace("text-accent", "text-success");
+                ui.fill.classList.replace("bg-accent", "bg-success");
+                ui.fill.style.width = "100%";
+                ui.title.textContent = `${t("completed")} · ${ui.mediaTitle || ui.outputPath || shortId}`;
+                ui.meta.textContent = "100%";
+                ui.meta.classList.replace("text-muted", "text-success");
+            } else if (ui.state === "Cancelled") {
+                ui.icon.textContent = "cancel";
+                ui.title.textContent = `${t("cancelled")} · ${ui.mediaTitle || shortId}`;
+                ui.meta.textContent = t("cancelled");
+            } else if (ui.state === "Failed") {
+                ui.icon.textContent = "error";
+                ui.icon.classList.replace("text-accent", "text-error");
+                ui.fill.classList.replace("bg-accent", "bg-error");
+                ui.title.textContent = `${t("failed")}: ${ui.error}`;
+                ui.meta.textContent = t("failed");
+                ui.meta.classList.replace("text-muted", "text-error");
+            }
+        }
+
+        if (listen) {
+            listen("nexora:job-event", (ev) => {
+                const data = ev.payload;
+                if (!data?.status || !data?.payload?.job_id) return;
+                const { status, payload } = data;
+                const ui = ensureJobCard(payload.job_id);
+                ui.state = status;
+                if (status === "Metadata") {
+                    ui.mediaTitle = ui.mediaTitle || payload.title || null;
+                    ui.quality = payload.quality || ui.quality;
+                    ui.isMp3 = Boolean(payload.is_mp3);
+                } else if (status === "Downloading") {
+                    ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
+                    ui.speed = payload.speed || "--";
+                    ui.eta = payload.eta || "--";
+                } else if (status === "Converting") {
+                    ui.stage = payload.stage || "";
+                    ui.percent = Math.max(0, Math.min(100, Number(payload.percent) || 0));
+                } else if (status === "Completed") {
+                    ui.percent = 100;
+                    ui.outputPath = payload.output_path || "";
+                } else if (status === "Failed") {
+                    ui.error = payload.error || "Error";
+                }
+                updateJobCardDisplay(ui);
+                addLogEntry("event", data);
+            });
+
+            listen("nexora:winget-progress", (ev) => {
+                const p = ev.payload;
+                if (!p?.pkg_id || !p?.stage) return;
+                const vars = { pkg: p.pkg_id, idx: p.index ?? "", total: p.total ?? "" };
+                if (p.stage === "installing") addLogEntry("winget_pkg_installing", "", vars);
+                else if (p.stage === "installed") addLogEntry("winget_pkg_installed", "", vars);
+                else if (p.stage === "already_satisfied") addLogEntry("winget_pkg_already_satisfied", "", vars);
+            });
         }
 
         setupDragAndDrop();
         syncPlaylistInputState();
-        toggleGifPanel();
         applyLanguage("en");
         addLogEntry("ready");
         loadDownloadDir();

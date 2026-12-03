@@ -107,7 +107,7 @@ fn enqueue_gif(
         }
     });
 
-    let safe_fps = fps.map(|f| f.clamp(1, 30));
+    let safe_fps = fps.map(|f| f.clamp(1, 240));
     let safe_width = width.filter(|&w| w > 0);
     let safe_height = height.filter(|&h| h > 0);
 
